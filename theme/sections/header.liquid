@@ -178,7 +178,7 @@
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
-      <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
+      <a href="{{ routes.root_url }}" class="header__heading-link sc-brand-lockup link link--text focus-inset">
         {%- if settings.logo != blank -%}
           <div class="header__heading-logo-wrapper">
             {%- assign logo_alt = settings.logo.alt | default: 'Scrunch & Create - Handmade Hair Accessories, Scrunchies & Hair Bows' | escape -%}
@@ -200,22 +200,15 @@
           </div>
         {%- else -%}
           {% comment %}
-            Why: Displays the official brand horizontal logo when unselected in Shopify Theme Editor settings,
-            guaranteeing brand presence without layout shifts (CLS) on initial paint.
+            Why: Renders the pink gradient S&C monogram circle and stacked wordmark matching the
+            Liquid Glass reference header while staying razor-sharp at any display DPI.
           {% endcomment %}
-          <div class="header__heading-logo-wrapper">
-            <img
-              src="{{ 'scrunch-horizontal-header.png' | asset_url }}"
-              alt="Scrunch & Create - Handmade Hair Accessories, Scrunchies & Hair Bows"
-              class="header__heading-logo motion-reduce"
-              width="{{ settings.logo_width | default: 160 }}"
-              height="{{ settings.logo_width | default: 160 | divided_by: 2.857 | round }}"
-              loading="eager"
-              fetchpriority="high"
-            >
-          </div>
+          <span class="sc-brand-monogram" aria-hidden="true">S&amp;C</span>
+          <span class="sc-brand-wordmark">
+            <span class="sc-brand-wordmark__line">SCRUNCH &amp;</span>
+            <span class="sc-brand-wordmark__line">CREATE</span>
+          </span>
         {%- endif -%}
-        <span class="visually-hidden">Scrunch & Create &ndash; Handmade Hair Accessories, Scrunchies &amp; Hair Bows</span>
       </a>
       {%- if request.page_type == 'index' -%}
         </h1>
@@ -228,7 +221,7 @@
       {%- if request.page_type == 'index' -%}
         <h1 class="header__heading">
       {%- endif -%}
-      <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
+      <a href="{{ routes.root_url }}" class="header__heading-link sc-brand-lockup link link--text focus-inset">
         {%- if settings.logo != blank -%}
           <div class="header__heading-logo-wrapper">
             {%- assign logo_alt = settings.logo.alt | default: 'Scrunch & Create - Handmade Hair Accessories, Scrunchies & Hair Bows' | escape -%}
@@ -249,22 +242,12 @@
             }}
           </div>
         {%- else -%}
-          {% comment %}
-            Why: Displays the official brand horizontal logo for centered header layouts when settings.logo is unselected.
-          {% endcomment %}
-          <div class="header__heading-logo-wrapper">
-            <img
-              src="{{ 'scrunch-horizontal-header.png' | asset_url }}"
-              alt="Scrunch & Create - Handmade Hair Accessories, Scrunchies & Hair Bows"
-              class="header__heading-logo"
-              width="{{ settings.logo_width | default: 160 }}"
-              height="{{ settings.logo_width | default: 160 | divided_by: 2.857 | round }}"
-              loading="eager"
-              fetchpriority="high"
-            >
-          </div>
+          <span class="sc-brand-monogram" aria-hidden="true">S&amp;C</span>
+          <span class="sc-brand-wordmark">
+            <span class="sc-brand-wordmark__line">SCRUNCH &amp;</span>
+            <span class="sc-brand-wordmark__line">CREATE</span>
+          </span>
         {%- endif -%}
-        <span class="visually-hidden">Scrunch & Create &ndash; Handmade Hair Accessories, Scrunchies &amp; Hair Bows</span>
       </a>
       {%- if request.page_type == 'index' -%}
         </h1>
@@ -305,7 +288,26 @@
           <span slot="signed-out-avatar" class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
           <span slot="signed-out-avatar" class="visually-hidden">{{ 'customer.log_in' | t }}</span>
         </shopify-account>
+      {%- else -%}
+        <a href="{{ routes.account_url }}" class="header__icon header__icon--account link focus-inset" aria-label="{{ 'customer.log_in' | t }}">
+          <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
+          <span class="visually-hidden">{{ 'customer.log_in' | t }}</span>
+        </a>
       {%- endif -%}
+
+      <button
+        type="button"
+        class="header__icon sc-header-wishlist-btn focus-inset"
+        data-wishlist-open
+        aria-label="Open Wishlist"
+      >
+        <span class="svg-wrapper">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+        <span class="sc-wishlist-count is-hidden" aria-hidden="true">0</span>
+      </button>
 
       {%- for block in section.blocks -%}
         {%- case block.type -%}
