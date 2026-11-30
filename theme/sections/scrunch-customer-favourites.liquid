@@ -1,0 +1,293 @@
+{% comment %}
+  Scrunch & Create - Customer Favourites Showcase
+  Why: Renders the asymmetric 5-slot Customer Favourites row matching the reference screenshot:
+  one editorial lifestyle portrait card on the left paired with 4 live Shopify product glass cards
+  featuring wishlist buttons, ratings, and clean INR prices.
+{% endcomment %}
+
+<div class="sc-favourites-section sc-reveal" data-sc-carousel>
+  <div class="sc-container">
+    <div class="sc-section-head">
+      <h2 class="sc-section-head__title">
+        <span>{{ section.settings.heading | default: 'Customer Favourites' | escape }}</span>
+        <span class="sc-hero-heart" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+      </h2>
+      <div class="sc-carousel-arrows">
+        <button type="button" class="sc-glass-circle-btn" data-sc-carousel-prev aria-label="Previous customer favourites">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="sc-glass-circle-btn" data-sc-carousel-next aria-label="Next customer favourites">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sc-favourites-row" data-sc-carousel-track>
+      <!-- Slot 1: Editorial Lifestyle Portrait Card -->
+      <a
+        href="{{ section.settings.lifestyle_link | default: '/collections/hair-bows' }}"
+        class="sc-fav-lifestyle-card"
+        aria-label="{{ section.settings.lifestyle_alt | default: 'Explore Satin Hair Bows' | escape }}"
+      >
+        {%- if section.settings.lifestyle_image != blank -%}
+          <img
+            src="{{ section.settings.lifestyle_image | image_url: width: 650 }}"
+            srcset="{{ section.settings.lifestyle_image | image_url: width: 400 }} 400w, {{ section.settings.lifestyle_image | image_url: width: 650 }} 650w"
+            sizes="(max-width: 749px) 92vw, 400px"
+            alt="{{ section.settings.lifestyle_alt | default: 'Scrunch & Create Satin Hair Bow Style' | escape }}"
+            loading="lazy"
+            decoding="async"
+            width="650"
+            height="650"
+          >
+        {%- else -%}
+          <img
+            src="{{ 'sc-lifestyle-pink-bow.jpg' | asset_url }}"
+            alt="{{ section.settings.lifestyle_alt | default: 'Scrunch & Create Satin Hair Bow Style' | escape }}"
+            loading="lazy"
+            decoding="async"
+            width="650"
+            height="650"
+          >
+        {%- endif -%}
+      </a>
+
+      <!-- Slots 2-5+: Live Shopify Favourite Products -->
+      {%- assign rendered_count = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign prod = block.settings.product
+          if prod == blank and block.settings.product_handle != blank
+            for candidate in collections['all'].products
+              if candidate.handle == block.settings.product_handle
+                assign prod = candidate
+                break
+              endif
+            endfor
+          endif
+        -%}
+        {%- if prod != blank and prod.title != blank -%}
+          {%- assign rendered_count = rendered_count | plus: 1 -%}
+          {%- liquid
+            assign first_var = prod.selected_or_first_available_variant
+            assign prod_url = prod.url | within: nil
+            assign price_str = prod.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+            unless price_str contains '₹'
+              assign price_str = '₹' | append: price_str
+            endunless
+            assign prod_img_url = ''
+            if prod.featured_media != blank
+              assign prod_img_url = prod.featured_media | image_url: width: 500
+            endif
+            assign rating_val = prod.metafields.reviews.rating.value | default: block.settings.rating | default: '4.7'
+            assign review_cnt = prod.metafields.reviews.rating_count.value | default: block.settings.review_count | default: '146'
+          -%}
+          <article class="sc-fav-card" {{ block.shopify_attributes }}>
+            <div class="sc-fav-card__media">
+              <a href="{{ prod_url }}" aria-label="{{ prod.title | escape }}">
+                {%- if prod.featured_media != blank -%}
+                  <img
+                    src="{{ prod_img_url }}"
+                    srcset="{{ prod.featured_media | image_url: width: 240 }} 240w, {{ prod_img_url }} 500w"
+                    sizes="(max-width: 749px) 46vw, 240px"
+                    alt="{{ prod.featured_media.alt | default: prod.title | escape }}"
+                    loading="lazy"
+                    decoding="async"
+                    width="320"
+                    height="270"
+                  >
+                {%- else -%}
+                  <img
+                    src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+                    alt="{{ prod.title | escape }}"
+                    loading="lazy"
+                    decoding="async"
+                    width="320"
+                    height="270"
+                  >
+                {%- endif -%}
+              </a>
+
+              <button
+                type="button"
+                class="sc-wishlist-btn"
+                aria-label="Add {{ prod.title | escape }} to wishlist"
+                aria-pressed="false"
+                data-product-id="{{ prod.id }}"
+                data-product-handle="{{ prod.handle | escape }}"
+                data-product-title="{{ prod.title | escape }}"
+                data-product-price="{{ price_str | escape }}"
+                data-product-image="{{ prod_img_url | escape }}"
+                data-product-url="{{ prod_url | escape }}"
+                data-variant-id="{{ first_var.id }}"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <h3 class="sc-fav-card__title">
+              <a href="{{ prod_url }}">{{ prod.title | escape }}</a>
+            </h3>
+            <div class="sc-fav-card__rating">
+              <span class="sc-star-gold" aria-hidden="true">★</span>
+              <span>{{ rating_val }}</span>
+              <span class="sc-tcard__rating-count">({{ review_cnt }})</span>
+            </div>
+            <div class="sc-fav-card__price">{{ price_str }}</div>
+          </article>
+        {%- endif -%}
+      {%- endfor -%}
+
+      {%- if rendered_count == 0 -%}
+        {%- assign fav_col = section.settings.collection | default: collections['all'] -%}
+        {%- for prod in fav_col.products limit: 4 -%}
+          {%- liquid
+            assign first_var = prod.selected_or_first_available_variant
+            assign prod_url = prod.url | within: nil
+            assign price_str = prod.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+            unless price_str contains '₹'
+              assign price_str = '₹' | append: price_str
+            endunless
+            assign prod_img_url = ''
+            if prod.featured_media != blank
+              assign prod_img_url = prod.featured_media | image_url: width: 500
+            endif
+          -%}
+          <article class="sc-fav-card">
+            <div class="sc-fav-card__media">
+              <a href="{{ prod_url }}" aria-label="{{ prod.title | escape }}">
+                {%- if prod.featured_media != blank -%}
+                  <img src="{{ prod_img_url }}" alt="{{ prod.title | escape }}" loading="lazy" decoding="async" width="320" height="270">
+                {%- endif -%}
+              </a>
+              <button
+                type="button"
+                class="sc-wishlist-btn"
+                aria-label="Add {{ prod.title | escape }} to wishlist"
+                aria-pressed="false"
+                data-product-id="{{ prod.id }}"
+                data-product-handle="{{ prod.handle | escape }}"
+                data-product-title="{{ prod.title | escape }}"
+                data-product-price="{{ price_str | escape }}"
+                data-product-image="{{ prod_img_url | escape }}"
+                data-product-url="{{ prod_url | escape }}"
+                data-variant-id="{{ first_var.id }}"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+            <h3 class="sc-fav-card__title"><a href="{{ prod_url }}">{{ prod.title | escape }}</a></h3>
+            <div class="sc-fav-card__rating">
+              <span class="sc-star-gold" aria-hidden="true">★</span>
+              <span>4.8</span>
+              <span class="sc-tcard__rating-count">(142)</span>
+            </div>
+            <div class="sc-fav-card__price">{{ price_str }}</div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrunch Customer Favs",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customer Favourites"
+    },
+    {
+      "type": "image_picker",
+      "id": "lifestyle_image",
+      "label": "Left Lifestyle Image"
+    },
+    {
+      "type": "text",
+      "id": "lifestyle_alt",
+      "label": "Lifestyle Alt Text",
+      "default": "Scrunch & Create Satin Hair Bow Lifestyle"
+    },
+    {
+      "type": "url",
+      "id": "lifestyle_link",
+      "label": "Lifestyle Card Link"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback Collection"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "favourite_product",
+      "name": "Favourite Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "product_handle",
+          "label": "Product Handle Fallback"
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Fallback Rating",
+          "default": "4.7"
+        },
+        {
+          "type": "text",
+          "id": "review_count",
+          "label": "Fallback Review Count",
+          "default": "146"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrunch Customer Favs",
+      "blocks": [
+        {
+          "type": "favourite_product",
+          "settings": { "product_handle": "scrunchie-classic", "rating": "4.8", "review_count": "219" }
+        },
+        {
+          "type": "favourite_product",
+          "settings": { "product_handle": "hairclip-rose", "rating": "4.6", "review_count": "98" }
+        },
+        {
+          "type": "favourite_product",
+          "settings": { "product_handle": "hairbow-satin", "rating": "4.7", "review_count": "146" }
+        },
+        {
+          "type": "favourite_product",
+          "settings": { "product_handle": "flowerjewellery-rose", "rating": "4.6", "review_count": "87" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
