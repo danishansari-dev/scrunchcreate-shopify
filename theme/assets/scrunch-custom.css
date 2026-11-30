@@ -2,7 +2,7 @@
    Scrunch & Create Brand Design System Tokens & Custom Section Styles
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+/* Why: Google Fonts are loaded non-blocking in theme.liquid to avoid CSS @import render-blocking waterfalls. */
 
 :root {
   /* Brand Palette */
@@ -20,8 +20,8 @@
   --sc-color-on-primary: #FFFFFF;
 
   /* Typography */
-  --font-heading-family: 'Cormorant Garamond', Georgia, serif;
-  --font-body-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading-family: 'Cormorant Garamond', 'Playfair Display Fallback', Georgia, serif;
+  --font-body-family: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Radii */
   --radius-sm: 6px;
