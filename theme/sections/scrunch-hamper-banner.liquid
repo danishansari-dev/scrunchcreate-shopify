@@ -1,0 +1,142 @@
+{% comment %}
+  Scrunch & Create - Gift Hampers Promotional Liquid Glass Banner
+  Why: Replicates the large promotional Gift Hampers banner ("Gift Hampers / For Every Occasion ♡ /
+  Birthdays | Anniversaries | Returns | Just Because" + Explore Hampers CTA + real hamper photo).
+{% endcomment %}
+
+{%- liquid
+  assign hamper_product = collections['gift-hampers'].products.first
+  if hamper_product == blank
+    for candidate in collections['all'].products
+      if candidate.handle contains 'hamper'
+        assign hamper_product = candidate
+        break
+      endif
+    endfor
+  endif
+  assign hamper_cta_url = section.settings.cta_link | default: '/collections/gift-hampers'
+-%}
+
+<div class="sc-hamper-banner-section sc-reveal">
+  <div class="sc-container">
+    <div class="sc-hamper-banner">
+      <div class="sc-hamper-banner__copy">
+        <h2 class="sc-hamper-banner__title">{{ section.settings.heading | default: 'Gift Hampers' | escape }}</h2>
+        <p class="sc-hamper-banner__subtitle">
+          <span>{{ section.settings.subheading | default: 'For Every Occasion' | escape }}</span>
+          <span class="sc-hero-heart" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </span>
+        </p>
+        <p class="sc-hamper-banner__occasions">
+          {{ section.settings.occasions | default: 'Birthdays  |  Anniversaries  |  Returns  |  Just Because' | escape }}
+        </p>
+        <a href="{{ hamper_cta_url }}" class="sc-pill-btn sc-pill-btn--primary">
+          <span>{{ section.settings.cta_label | default: 'Explore Hampers' | escape }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+
+      <div class="sc-hamper-banner__media">
+        <a href="{{ hamper_cta_url }}" class="sc-hamper-banner__img-card" aria-label="Explore Scrunch &amp; Create Gift Hampers">
+          {%- if section.settings.image != blank -%}
+            <img
+              src="{{ section.settings.image | image_url: width: 700 }}"
+              srcset="{{ section.settings.image | image_url: width: 420 }} 420w, {{ section.settings.image | image_url: width: 700 }} 700w, {{ section.settings.image | image_url: width: 1000 }} 1000w"
+              sizes="(max-width: 749px) 92vw, 556px"
+              alt="{{ section.settings.heading | default: 'Scrunch & Create Gift Hampers' | escape }}"
+              loading="lazy"
+              decoding="async"
+              width="556"
+              height="417"
+            >
+          {%- elsif hamper_product != blank and hamper_product.featured_media != blank -%}
+            <img
+              src="{{ hamper_product.featured_media | image_url: width: 700 }}"
+              srcset="{{ hamper_product.featured_media | image_url: width: 420 }} 420w, {{ hamper_product.featured_media | image_url: width: 700 }} 700w, {{ hamper_product.featured_media | image_url: width: 1000 }} 1000w"
+              sizes="(max-width: 749px) 92vw, 556px"
+              alt="{{ hamper_product.title | escape }}"
+              loading="lazy"
+              decoding="async"
+              width="556"
+              height="417"
+            >
+          {%- else -%}
+            <img
+              src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+              alt="Scrunch &amp; Create Curated Gift Hampers"
+              loading="lazy"
+              decoding="async"
+              width="556"
+              height="417"
+            >
+          {%- endif -%}
+        </a>
+      </div>
+
+      <!-- Delicate translucent satin bow ribbon flourish matching screenshot -->
+      <svg class="sc-hamper-ribbon-decor" viewBox="0 0 240 160" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="scHamperBowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f9b8d4" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#e586b2" stop-opacity="0.65" />
+          </linearGradient>
+        </defs>
+        <path d="M128 72 C92 34, 34 40, 42 84 C49 116, 102 104, 128 84 C156 104, 212 118, 218 82 C224 44, 166 36, 128 72 Z" fill="url(#scHamperBowGrad)" />
+        <path d="M124 84 C104 114, 72 138, 44 152 L66 156 C94 140, 114 118, 128 92 C142 118, 164 140, 194 156 L214 150 C186 134, 154 110, 134 84 Z" fill="url(#scHamperBowGrad)" opacity="0.85" />
+        <rect x="116" y="66" width="24" height="22" rx="9" fill="#f7a8cb" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrunch Hamper Banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Gift Hampers"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "For Every Occasion"
+    },
+    {
+      "type": "text",
+      "id": "occasions",
+      "label": "Occasions Line",
+      "default": "Birthdays  |  Anniversaries  |  Returns  |  Just Because"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "CTA Button Label",
+      "default": "Explore Hampers"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "CTA Link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Custom Banner Image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrunch Hamper Banner"
+    }
+  ]
+}
+{% endschema %}
