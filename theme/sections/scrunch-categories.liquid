@@ -1,0 +1,206 @@
+{% comment %}
+  Scrunch & Create - Shop by Category Section
+  Why: Renders the 6-column liquid-glass squircle category showcase ("Scrunchies", "Hair Bows",
+  "Hairclips", "Gift Hampers", "Flower Jewellery", "Headbands") backed by live Shopify collections.
+{% endcomment %}
+
+<div class="sc-categories-section sc-reveal">
+  <div class="sc-container">
+    <div class="sc-section-head">
+      <h2 class="sc-section-head__title">{{ section.settings.heading | default: 'Shop by Category' | escape }}</h2>
+      <a href="{{ section.settings.view_all_link | default: routes.collections_url }}" class="sc-section-head__link">
+        <span>{{ section.settings.view_all_label | default: 'View All' | escape }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+
+    <div class="sc-categories-grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign target_col = block.settings.collection
+          assign cat_title = block.settings.title | default: target_col.title | default: 'Accessories'
+          assign cat_url = target_col.url | default: block.settings.link | default: routes.all_products_collection_url
+          assign fallback_prod = nil
+          if block.settings.product_handle != blank
+            for candidate in collections['all'].products
+              if candidate.handle == block.settings.product_handle
+                assign fallback_prod = candidate
+                break
+              endif
+            endfor
+          endif
+          if fallback_prod == blank and target_col != blank
+            assign fallback_prod = target_col.products.first
+          endif
+        -%}
+        <a href="{{ cat_url }}" class="sc-category-card" {{ block.shopify_attributes }}>
+          <div class="sc-category-card__media">
+            {%- if block.settings.image != blank -%}
+              <img
+                src="{{ block.settings.image | image_url: width: 400 }}"
+                srcset="{{ block.settings.image | image_url: width: 240 }} 240w, {{ block.settings.image | image_url: width: 400 }} 400w"
+                sizes="(max-width: 749px) 44vw, 200px"
+                alt="{{ cat_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="280"
+              >
+            {%- elsif fallback_prod != blank and fallback_prod.featured_media != blank -%}
+              <img
+                src="{{ fallback_prod.featured_media | image_url: width: 400 }}"
+                srcset="{{ fallback_prod.featured_media | image_url: width: 240 }} 240w, {{ fallback_prod.featured_media | image_url: width: 400 }} 400w"
+                sizes="(max-width: 749px) 44vw, 200px"
+                alt="{{ cat_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="280"
+              >
+            {%- elsif block.settings.image_url != blank -%}
+              <img
+                src="{{ block.settings.image_url }}"
+                alt="{{ cat_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="280"
+              >
+            {%- else -%}
+              <img
+                src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+                alt="{{ cat_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="280"
+              >
+            {%- endif -%}
+          </div>
+          <h3 class="sc-category-card__title">{{ cat_title | escape }}</h3>
+        </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrunch Shop by Category",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Shop by Category"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View All Text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View All Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category Card",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Shopify Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Display Title",
+          "default": "Scrunchies"
+        },
+        {
+          "type": "text",
+          "id": "product_handle",
+          "label": "Product Handle for Thumbnail"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Image Override"
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Image URL Fallback"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrunch Shop by Category",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "title": "Scrunchies",
+            "product_handle": "scrunchie-combo",
+            "link": "/collections/scrunchies"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Hair Bows",
+            "product_handle": "hairbow-satin",
+            "link": "/collections/hair-bows"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Hairclips",
+            "product_handle": "hairclip-rose",
+            "link": "/collections/hair-clips"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Gift Hampers",
+            "product_handle": "gifthamper",
+            "link": "/collections/gift-hampers"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Flower Jewellery",
+            "product_handle": "flowerjewellery-rose",
+            "link": "/collections/flower-jewellery"
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Headbands",
+            "product_handle": "hairbow-satin-tulip",
+            "link": "/collections/all"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
