@@ -5,7 +5,9 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
-    <link rel="canonical" href="{{ canonical_url }}">
+    {%- if canonical_url != blank -%}
+      <link rel="canonical" href="{{ canonical_url }}">
+    {%- endif -%}
 
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
@@ -70,10 +72,21 @@
     <meta name="description" content="{{ seo_meta_description | strip }}">
 
     {%- comment -%}
-      Why this exists: Directs search engines to index primary pages while preventing crawl traps
-      and thin content indexation on internal search, shopping carts, customer accounts, and tag filters.
+      Why this exists: Directs search engines to index primary pages while preventing crawl traps,
+      soft 404s on empty blogs/collections, and thin content indexation on internal search,
+      shopping carts, customer accounts, 404 pages, and tag filters.
     {%- endcomment -%}
-    {%- if template contains 'search' or template contains 'cart' or request.path contains '/account' or current_tags -%}
+    {%- liquid
+      assign is_noindex = false
+      if template contains 'search' or template contains 'cart' or request.path contains '/account' or current_tags or request.page_type == '404'
+        assign is_noindex = true
+      elsif request.page_type == 'blog' and blog.articles_count == 0
+        assign is_noindex = true
+      elsif request.page_type == 'collection' and collection.products_count == 0
+        assign is_noindex = true
+      endif
+    -%}
+    {%- if is_noindex -%}
       <meta name="robots" content="noindex, follow">
     {%- else -%}
       <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -118,6 +131,7 @@
     <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'search-form.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'standard-actions-override.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'scrunch-interactions.js' | asset_url }}" defer="defer"></script>
 
     {%- if settings.animations_reveal_on_scroll -%}
       <script src="{{ 'animations.js' | asset_url }}" defer="defer"></script>
@@ -313,6 +327,25 @@
         box-sizing: inherit;
       }
 
+      /* Why: Metric-adjusted local fallback fonts prevent layout shifts when Google Fonts swap in. */
+      @font-face {
+        font-family: 'Playfair Display Fallback';
+        src: local('Georgia'), local('Times New Roman');
+        size-adjust: 103%;
+        ascent-override: 98%;
+        descent-override: 24%;
+        line-gap-override: 0%;
+      }
+
+      @font-face {
+        font-family: 'Plus Jakarta Sans Fallback';
+        src: local('Arial'), local('Helvetica Neue'), local('Segoe UI');
+        size-adjust: 101%;
+        ascent-override: 96%;
+        descent-override: 24%;
+        line-gap-override: 0%;
+      }
+
       html {
         box-sizing: border-box;
         font-size: calc(var(--font-body-scale) * 62.5%);
@@ -339,16 +372,39 @@
       }
     {% endstyle %}
 
+    {% comment %}theme-check-disable RemoteAsset{% endcomment %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {% comment %}
+      Why: Load Google Fonts asynchronously via media="print" + onload swap so font CSS does not block first paint.
+    {% endcomment %}
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    >
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      >
+    </noscript>
+    {% comment %}theme-check-enable RemoteAsset{% endcomment %}
     {{ 'base.css' | asset_url | stylesheet_tag }}
     {{ 'scrunch-custom.css' | asset_url | stylesheet_tag }}
+    {{ 'scrunch-liquid-glass.css' | asset_url | stylesheet_tag }}
     <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
 
     {%- if settings.cart_type == 'drawer' -%}
-      {{ 'component-cart-drawer.css' | asset_url | stylesheet_tag }}
-      {{ 'component-cart.css' | asset_url | stylesheet_tag }}
-      {{ 'component-totals.css' | asset_url | stylesheet_tag }}
-      {{ 'component-price.css' | asset_url | stylesheet_tag }}
-      {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
+      {% comment %}
+        Why: Cart drawer styles are only needed on drawer interaction, so deferring them removes 5 stylesheets from the critical render path.
+      {% endcomment %}
+      <link rel="stylesheet" href="{{ 'component-cart-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
+      <link rel="stylesheet" href="{{ 'component-cart.css' | asset_url }}" media="print" onload="this.media='all'">
+      <link rel="stylesheet" href="{{ 'component-totals.css' | asset_url }}" media="print" onload="this.media='all'">
+      <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+      <link rel="stylesheet" href="{{ 'component-discounts.css' | asset_url }}" media="print" onload="this.media='all'">
     {%- endif -%}
 
     {%- unless settings.type_body_font.system? -%}
@@ -383,7 +439,43 @@
     </script>
   </head>
 
-  <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+  <body class="sc-liquid-canvas gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
+    {% comment %}
+      Why: Ambient liquid-glass ribbons and floating glossy bubbles behind frosted surfaces
+      recreate the iridescent Gen Z backdrop without blocking pointer events.
+    {% endcomment %}
+    <div class="sc-ambient-backdrop" aria-hidden="true">
+      <svg class="sc-bg-ribbon sc-bg-ribbon--left" viewBox="0 0 600 600" fill="none">
+        <defs>
+          <linearGradient id="scRibbonGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#c6d9ff" stop-opacity="0.72" />
+            <stop offset="50%" stop-color="#f7c8e6" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#e3c6ff" stop-opacity="0.45" />
+          </linearGradient>
+        </defs>
+        <path d="M-40 120 C120 40, 260 220, 180 360 C110 480, 290 540, 420 460 C310 580, 40 540, 90 360 C130 220, 20 180, -40 120 Z" fill="url(#scRibbonGradL)" />
+      </svg>
+      <svg class="sc-bg-ribbon sc-bg-ribbon--right" viewBox="0 0 600 600" fill="none">
+        <defs>
+          <linearGradient id="scRibbonGradR" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f9c2e3" stop-opacity="0.72" />
+            <stop offset="52%" stop-color="#d7c9ff" stop-opacity="0.6" />
+            <stop offset="100%" stop-color="#c2e0ff" stop-opacity="0.48" />
+          </linearGradient>
+        </defs>
+        <path d="M620 80 C450 30, 320 210, 410 340 C490 455, 310 530, 180 455 C280 570, 560 530, 505 340 C460 190, 560 155, 620 80 Z" fill="url(#scRibbonGradR)" />
+      </svg>
+      <svg class="sc-bg-ribbon sc-bg-ribbon--mid" viewBox="0 0 600 600" fill="none">
+        <path d="M-20 140 C150 90, 250 240, 175 370 C105 490, 295 520, 390 440 C270 555, 40 500, 95 340 C140 210, 10 180, -20 140 Z" fill="url(#scRibbonGradL)" />
+      </svg>
+      <span class="sc-bg-bubble sc-bg-bubble--1"></span>
+      <span class="sc-bg-bubble sc-bg-bubble--2"></span>
+      <span class="sc-bg-bubble sc-bg-bubble--3"></span>
+      <span class="sc-bg-bubble sc-bg-bubble--4"></span>
+      <span class="sc-bg-bubble sc-bg-bubble--5"></span>
+      <span class="sc-bg-bubble sc-bg-bubble--6"></span>
+    </div>
+
     <a class="skip-to-content-link button visually-hidden" href="#MainContent">
       {{ 'accessibility.skip_to_text' | t }}
     </a>
@@ -391,6 +483,8 @@
     {%- if settings.cart_type == 'drawer' -%}
       {%- render 'cart-drawer' -%}
     {%- endif -%}
+
+    {%- render 'scrunch-wishlist-drawer' -%}
 
     {% sections 'header-group' %}
 
