@@ -1,202 +1,198 @@
 {% comment %}
-  Scrunch & Create - Hero Banner Carousel
-  Why: Renders responsive desktop widescreen banners and dedicated studio-designed mobile portrait banners with seamless touch swiping, accessible navigation, and Shopify Theme Customizer lifecycle support.
+  Scrunch & Create - Liquid Glass Hero Section
+  Why: Implements the reference editorial serif hero ("Scrunch & Create / Handmade Hair Accessories")
+  paired with a luminous 3D frosted glass pedestal showcasing satin scrunchies and featured collections,
+  supporting multi-slide carousel navigation, touch swipe gestures, and Shopify Theme Customizer blocks.
 {% endcomment %}
 
-<div class="sc-hero-banner-wrapper" data-section-id="{{ section.id }}" data-autoplay="{{ section.settings.autoplay | default: 4500 }}">
-  <!-- Desktop Carousel View (Hidden on mobile <= 767px) -->
-  <div class="sc-desktop-carousel">
-    <div class="sc-carousel-track">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          assign default_d_slide = 'slider1.png'
-          if forloop.index == 2
-            assign default_d_slide = 'slider2.png'
-          elsif forloop.index >= 3
-            assign default_d_slide = 'slider3.png'
-          endif
-
-          assign slide_cta_url = block.settings.cta_link
-          if slide_cta_url == blank
-            if forloop.index == 2
-              assign slide_cta_url = '/collections/gift-hampers'
-            elsif forloop.index >= 3
-              assign slide_cta_url = '/collections/scrunchies'
-            else
-              assign slide_cta_url = routes.all_products_collection_url
-            endif
-          endif
-        -%}
-        <div
-          class="sc-carousel-slide {% if forloop.first %}is-active{% endif %}"
-          data-slide-index="{{ forloop.index0 }}"
-          data-block-id="{{ block.id }}"
-          {{ block.shopify_attributes }}
-        >
-          {%- if block.settings.image != blank -%}
-            <img
-              src="{{ block.settings.image | image_url: width: 2400 }}"
-              alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
-              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-              width="{{ block.settings.image.width | default: 2048 }}"
-              height="{{ block.settings.image.height | default: 768 }}"
-              class="sc-slide-img"
-            >
-          {%- else -%}
-            <img
-              src="{{ default_d_slide | asset_url }}"
-              alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
-              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-              width="2048"
-              height="768"
-              class="sc-slide-img"
-            >
-          {%- endif -%}
-
-          <a href="{{ slide_cta_url }}" class="sc-slide-link" aria-label="{{ block.settings.heading | default: 'Shop Collection' }}"></a>
-        </div>
-      {%- endfor -%}
-    </div>
-
-    <!-- Desktop Navigation Buttons -->
-    <button class="sc-nav-btn sc-prev-btn" aria-label="Previous slide">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-    <button class="sc-nav-btn sc-next-btn" aria-label="Next slide">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="9 18 15 12 9 6"></polyline>
-      </svg>
-    </button>
-  </div>
-
-  <!-- Mobile Hero Banner (Visible only on mobile <= 767px) -->
-  <div class="sc-mobile-hero-container">
-    <div class="sc-mobile-track">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          assign default_m_slide = 'slider1-mobile.jpg'
-          if forloop.index == 2
-            assign default_m_slide = 'slider2-mobile.jpg'
-          elsif forloop.index >= 3
-            assign default_m_slide = 'slider3-mobile.jpg'
-          endif
-
-          assign mobile_cta_url = block.settings.cta_link
-          if mobile_cta_url == blank
-            if forloop.index == 2
-              assign mobile_cta_url = '/collections/gift-hampers'
-            elsif forloop.index >= 3
-              assign mobile_cta_url = '/collections/scrunchies'
-            else
-              assign mobile_cta_url = routes.all_products_collection_url
-            endif
-          endif
-        -%}
-        <div
-          class="sc-mobile-slide {% if forloop.first %}is-active{% endif %}"
-          data-mobile-index="{{ forloop.index0 }}"
-          data-block-id="{{ block.id }}"
-          {{ block.shopify_attributes }}
-        >
-          <a href="{{ mobile_cta_url }}" class="sc-mobile-slide-link" aria-label="{{ block.settings.heading | default: 'Explore Collection' }}">
-            {%- if block.settings.image_mobile != blank -%}
-              <img
-                src="{{ block.settings.image_mobile | image_url: width: 1000 }}"
-                alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
-                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-                width="{{ block.settings.image_mobile.width | default: 896 }}"
-                height="{{ block.settings.image_mobile.height | default: 1200 }}"
-                class="sc-mobile-slide-img"
-              >
-            {%- elsif block.settings.image != blank -%}
-              <img
-                src="{{ block.settings.image | image_url: width: 1000 }}"
-                alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
-                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-                width="{{ block.settings.image.width | default: 896 }}"
-                height="{{ block.settings.image.height | default: 1200 }}"
-                class="sc-mobile-slide-img"
-              >
-            {%- else -%}
-              <img
-                src="{{ default_m_slide | asset_url }}"
-                alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
-                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
-                width="896"
-                height="1200"
-                class="sc-mobile-slide-img"
-              >
-            {%- endif -%}
-          </a>
-        </div>
-      {%- endfor -%}
-    </div>
-
-    <!-- Mobile Indicator Dots -->
-    {%- if section.blocks.size > 1 -%}
-      <div class="sc-mobile-dots" aria-label="Slide indicators">
+<div class="sc-hero-section" data-section-id="{{ section.id }}" data-autoplay="{{ section.settings.autoplay | default: 5000 }}">
+  <div class="sc-hero-shell">
+    <div class="sc-hero-carousel">
+      <div class="sc-hero-slides">
         {%- for block in section.blocks -%}
-          <button
-            class="sc-dot {% if forloop.first %}is-active{% endif %}"
-            data-index="{{ forloop.index0 }}"
-            aria-label="Go to slide {{ forloop.index }}"
-          ></button>
+          {%- liquid
+            assign default_asset = 'sc-hero-scrunchies.jpg'
+            assign slide_collection_handle = 'scrunchies'
+            if forloop.index == 2
+              assign default_asset = 'sc-lifestyle-pink-bow.jpg'
+              assign slide_collection_handle = 'hair-bows'
+            elsif forloop.index == 3
+              assign slide_collection_handle = 'gift-hampers'
+            elsif forloop.index >= 4
+              assign slide_collection_handle = 'flower-jewellery'
+            endif
+
+            assign fallback_product = collections[slide_collection_handle].products.first
+            assign primary_cta_url = block.settings.cta_link | default: routes.all_products_collection_url
+            assign secondary_cta_url = block.settings.secondary_cta_link | default: '/collections/all?sort_by=created-descending'
+          -%}
+          <div
+            class="sc-hero-slide {% if forloop.first %}is-active{% endif %}"
+            data-slide-index="{{ forloop.index0 }}"
+            data-block-id="{{ block.id }}"
+            {{ block.shopify_attributes }}
+          >
+            <!-- Left Editorial Copy -->
+            <div class="sc-hero-copy">
+              <h2 class="sc-hero-title-brand">{{ block.settings.brand_title | default: 'Scrunch & Create' | escape }}</h2>
+              {%- liquid
+                assign raw_heading = block.settings.heading | default: 'Handmade Hair Accessories'
+                assign heading_words = raw_heading | split: ' '
+                assign last_word = heading_words | last
+                assign prefix_words_count = heading_words.size | minus: 1
+              -%}
+              <p class="sc-hero-title-sub">
+                {%- if prefix_words_count > 0 -%}
+                  {%- for word in heading_words -%}
+                    {%- unless forloop.last -%}{{ word | escape }}{% if forloop.index < prefix_words_count %}&#32;{% endif %}{%- endunless -%}
+                  {%- endfor -%}
+                  {%- if raw_heading == 'Handmade Hair Accessories' -%}<br>{%- else %}&#32;{% endif -%}
+                {%- endif -%}
+                <span class="sc-hero-title-tail">
+                  {{- last_word | escape -}}
+                  <span class="sc-hero-heart" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </span>
+                </span>
+              </p>
+              <p class="sc-hero-tagline">{{ block.settings.subheading | default: 'Every Piece Tells a Story' | escape }}</p>
+
+              <div class="sc-hero-ctas">
+                <a href="{{ primary_cta_url }}" class="sc-pill-btn sc-pill-btn--primary">
+                  <span>{{ block.settings.cta_label | default: 'Shop Collection' | escape }}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <a href="{{ secondary_cta_url }}" class="sc-pill-btn sc-pill-btn--glass">
+                  <span>{{ block.settings.secondary_cta_label | default: 'New Arrivals' | escape }}</span>
+                  <span aria-hidden="true">✨</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Right Frosted Glass Pedestal Stage -->
+            <div class="sc-hero-visual">
+              <div class="sc-hero-pedestal-wrap">
+                <span class="sc-hero-orb sc-hero-orb--lg" aria-hidden="true"></span>
+                <span class="sc-hero-orb sc-hero-orb--sm" aria-hidden="true"></span>
+                <span class="sc-hero-orb sc-hero-orb--md" aria-hidden="true"></span>
+
+                <a href="{{ primary_cta_url }}" class="sc-hero-pedestal-stage" aria-label="{{ block.settings.heading | default: 'Shop Collection' | escape }}">
+                  {%- if block.settings.image != blank -%}
+                    <img
+                      src="{{ block.settings.image | image_url: width: 800 }}"
+                      srcset="{{ block.settings.image | image_url: width: 480 }} 480w, {{ block.settings.image | image_url: width: 800 }} 800w, {{ block.settings.image | image_url: width: 1120 }} 1120w"
+                      sizes="(max-width: 749px) 92vw, 560px"
+                      alt="{{ block.settings.heading | default: 'Scrunch & Create Handmade Hair Accessories' | escape }}"
+                      loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                      fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
+                      decoding="async"
+                      width="{{ block.settings.image.width | default: 910 }}"
+                      height="{{ block.settings.image.height | default: 560 }}"
+                    >
+                  {%- elsif forloop.index <= 2 -%}
+                    <img
+                      src="{{ default_asset | asset_url }}"
+                      alt="{{ block.settings.heading | default: 'Scrunch & Create Handmade Hair Accessories' | escape }}"
+                      loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                      fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}"
+                      decoding="async"
+                      width="910"
+                      height="560"
+                    >
+                  {%- elsif fallback_product != blank and fallback_product.featured_media != blank -%}
+                    <img
+                      src="{{ fallback_product.featured_media | image_url: width: 800 }}"
+                      srcset="{{ fallback_product.featured_media | image_url: width: 480 }} 480w, {{ fallback_product.featured_media | image_url: width: 800 }} 800w"
+                      sizes="(max-width: 749px) 92vw, 560px"
+                      alt="{{ fallback_product.title | escape }}"
+                      loading="lazy"
+                      decoding="async"
+                      width="{{ fallback_product.featured_media.width | default: 800 }}"
+                      height="{{ fallback_product.featured_media.height | default: 600 }}"
+                    >
+                  {%- else -%}
+                    <img
+                      src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+                      alt="{{ block.settings.heading | default: 'Scrunch & Create' | escape }}"
+                      loading="lazy"
+                      decoding="async"
+                      width="910"
+                      height="560"
+                    >
+                  {%- endif -%}
+                </a>
+                <div class="sc-hero-pedestal-base" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
         {%- endfor -%}
       </div>
-    {%- endif -%}
+
+      {%- if section.blocks.size > 1 -%}
+        <button type="button" class="sc-hero-arrow sc-hero-arrow--prev sc-prev-btn" aria-label="Previous slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="sc-hero-arrow sc-hero-arrow--next sc-next-btn" aria-label="Next slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="sc-hero-dots" role="group" aria-label="Slide indicators">
+          {%- for block in section.blocks -%}
+            <button
+              type="button"
+              class="sc-hero-dot sc-dot {% if forloop.first %}is-active{% endif %}"
+              data-index="{{ forloop.index0 }}"
+              aria-label="Go to slide {{ forloop.index }}"
+            ></button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
   </div>
 </div>
 
 <script>
   /**
-   * Initializes the responsive Hero Banner carousel with touch swipe gestures for mobile
-   * and binds Shopify Theme Customizer events.
-   * @danishansari-dev userId - Admin/Theme author
+   * Initializes the Liquid Glass hero carousel with autoplay, touch swipe gestures,
+   * and Shopify Theme Customizer block selection support.
    * @returns {void}
    */
   function initScrunchHeroBanner_{{ section.id | replace: '-', '_' }}() {
     const wrapper = document.querySelector('[data-section-id="{{ section.id }}"]');
     if (!wrapper) return;
 
-    const desktopSlides = wrapper.querySelectorAll('.sc-carousel-slide');
-    const mobileSlides = wrapper.querySelectorAll('.sc-mobile-slide');
-    const mobileContainer = wrapper.querySelector('.sc-mobile-hero-container');
-    const dots = wrapper.querySelectorAll('.sc-dot');
+    const slides = wrapper.querySelectorAll('.sc-hero-slide');
+    const dots = wrapper.querySelectorAll('.sc-hero-dot');
     const prevBtn = wrapper.querySelector('.sc-prev-btn');
     const nextBtn = wrapper.querySelector('.sc-next-btn');
-    const count = desktopSlides.length;
+    const count = slides.length;
     if (count <= 1) return;
 
     let current = 0;
     let timer = null;
-    const interval = parseInt(wrapper.dataset.autoplay) || 4500;
+    const interval = parseInt(wrapper.dataset.autoplay, 10) || 5000;
 
     /**
-     * Activates a specific slide index on both desktop and mobile views
-     * @danishansari-dev userId - Admin
+     * Switches active slide and indicator dot by zero-based index.
      * @param {number} idx - Target slide index
      * @returns {void}
      */
     function showSlide(idx) {
       current = ((idx % count) + count) % count;
-      desktopSlides.forEach((s, i) => s.classList.toggle('is-active', i === current));
-      mobileSlides.forEach((s, i) => s.classList.toggle('is-active', i === current));
-      dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current));
     }
 
-    // Expose slide switch handler for Shopify Theme Editor
     window.__scrunchShowSlide_{{ section.id | replace: '-', '_' }} = showSlide;
 
     /**
-     * Starts or resets the automatic slide transition timer
-     * @danishansari-dev userId - Admin
+     * Resets and starts the automatic hero rotation interval.
      * @returns {void}
      */
     function startTimer() {
@@ -211,77 +207,47 @@
       dot.addEventListener('click', () => { showSlide(i); startTimer(); });
     });
 
-    // Pause autoplay on mouse hover (desktop)
     wrapper.addEventListener('mouseenter', () => clearInterval(timer));
     wrapper.addEventListener('mouseleave', () => startTimer());
 
-    // Touch Swipe Gesture Support for Mobile Devices
-    if (mobileContainer) {
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let touchEndX = 0;
-      let touchEndY = 0;
-      const swipeThreshold = 40;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    wrapper.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+      clearInterval(timer);
+    }, { passive: true });
 
-      mobileContainer.addEventListener('touchstart', function(e) {
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-        clearInterval(timer);
-      }, { passive: true });
-
-      mobileContainer.addEventListener('touchend', function(e) {
-        touchEndX = e.changedTouches[0].screenX;
-        touchEndY = e.changedTouches[0].screenY;
-        handleSwipeGesture();
-        startTimer();
-      }, { passive: true });
-
-      /**
-       * Evaluates touch delta to determine if horizontal swipe threshold was reached
-       * @danishansari-dev userId - Admin
-       * @returns {void}
-       */
-      function handleSwipeGesture() {
-        const diffX = touchEndX - touchStartX;
-        const diffY = touchEndY - touchStartY;
-
-        // Ensure horizontal movement dominates vertical scroll
-        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > swipeThreshold) {
-          if (diffX < 0) {
-            // Swiped left -> Next slide
-            showSlide(current + 1);
-          } else {
-            // Swiped right -> Previous slide
-            showSlide(current - 1);
-          }
-        }
+    wrapper.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      const diffY = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 40) {
+        showSlide(diffX < 0 ? current + 1 : current - 1);
       }
-    }
+      startTimer();
+    }, { passive: true });
 
     startTimer();
   }
 
-  // Initialize on page load
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initScrunchHeroBanner_{{ section.id | replace: '-', '_' }});
   } else {
     initScrunchHeroBanner_{{ section.id | replace: '-', '_' }}();
   }
 
-  // Shopify Theme Editor Live Integration
-  document.addEventListener('shopify:section:load', function(e) {
+  document.addEventListener('shopify:section:load', (e) => {
     if (e.target.querySelector('[data-section-id="{{ section.id }}"]')) {
       initScrunchHeroBanner_{{ section.id | replace: '-', '_' }}();
     }
   });
 
-  document.addEventListener('shopify:block:select', function(e) {
-    const blockId = e.detail.blockId;
+  document.addEventListener('shopify:block:select', (e) => {
     const wrapper = document.querySelector('[data-section-id="{{ section.id }}"]');
     if (!wrapper) return;
-    const targetSlide = wrapper.querySelector(`[data-block-id="${blockId}"]`);
+    const targetSlide = wrapper.querySelector(`[data-block-id="${e.detail.blockId}"]`);
     if (targetSlide) {
-      const idx = parseInt(targetSlide.dataset.slideIndex || targetSlide.dataset.mobileIndex);
+      const idx = parseInt(targetSlide.dataset.slideIndex, 10);
       if (!isNaN(idx) && window.__scrunchShowSlide_{{ section.id | replace: '-', '_' }}) {
         window.__scrunchShowSlide_{{ section.id | replace: '-', '_' }}(idx);
       }
@@ -303,34 +269,58 @@
       "step": 500,
       "unit": "ms",
       "label": "Slide Duration",
-      "default": 4500
+      "default": 5000
     }
   ],
   "blocks": [
     {
       "type": "slide",
-      "name": "Banner Slide",
+      "name": "Hero Slide",
       "settings": [
         {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Desktop Slide Image (2048x768)"
-        },
-        {
-          "type": "image_picker",
-          "id": "image_mobile",
-          "label": "Mobile Slide Image (896x1200 / 3:4)"
+          "type": "text",
+          "id": "brand_title",
+          "label": "Italic Brand Headline",
+          "default": "Scrunch & Create"
         },
         {
           "type": "text",
           "id": "heading",
-          "label": "Slide Title / Alt Text",
-          "default": "Scrunch & Create"
+          "label": "Main Serif Headline",
+          "default": "Handmade Hair Accessories"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Tagline",
+          "default": "Every Piece Tells a Story"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Primary CTA Label",
+          "default": "Shop Collection"
         },
         {
           "type": "url",
           "id": "cta_link",
-          "label": "Slide Destination Link"
+          "label": "Primary CTA Link"
+        },
+        {
+          "type": "text",
+          "id": "secondary_cta_label",
+          "label": "Secondary CTA Label",
+          "default": "New Arrivals"
+        },
+        {
+          "type": "url",
+          "id": "secondary_cta_link",
+          "label": "Secondary CTA Link"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Showcase Image"
         }
       ]
     }
@@ -342,22 +332,49 @@
         {
           "type": "slide",
           "settings": {
-            "heading": "Handmade Hair Bows & Accessories",
-            "cta_link": "/collections/all"
+            "brand_title": "Scrunch & Create",
+            "heading": "Handmade Hair Accessories",
+            "subheading": "Every Piece Tells a Story",
+            "cta_label": "Shop Collection",
+            "cta_link": "/collections/all",
+            "secondary_cta_label": "New Arrivals",
+            "secondary_cta_link": "/collections/all?sort_by=created-descending"
           }
         },
         {
           "type": "slide",
           "settings": {
-            "heading": "Curated Gift Hampers",
-            "cta_link": "/collections/gift-hampers"
+            "brand_title": "Satin Hair Bows",
+            "heading": "Crafted to Shine",
+            "subheading": "Snag-Free French Barrette Clips",
+            "cta_label": "Shop Hair Bows",
+            "cta_link": "/collections/hair-bows",
+            "secondary_cta_label": "Bestsellers",
+            "secondary_cta_link": "/collections/all"
           }
         },
         {
           "type": "slide",
           "settings": {
-            "heading": "Artisanal Satin Scrunchies",
-            "cta_link": "/collections/scrunchies"
+            "brand_title": "Gift Hampers",
+            "heading": "Curated With Love",
+            "subheading": "Ready-to-Gift Keepsake Boxes",
+            "cta_label": "Explore Hampers",
+            "cta_link": "/collections/gift-hampers",
+            "secondary_cta_label": "Shop Collection",
+            "secondary_cta_link": "/collections/all"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "brand_title": "Flower Jewellery",
+            "heading": "Haldi & Festive Edit",
+            "subheading": "Artisanal Floral Sets Made in India",
+            "cta_label": "Shop Jewellery",
+            "cta_link": "/collections/flower-jewellery",
+            "secondary_cta_label": "View All",
+            "secondary_cta_link": "/collections/all"
           }
         }
       ]
