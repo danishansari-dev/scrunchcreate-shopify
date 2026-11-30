@@ -1,0 +1,384 @@
+{% comment %}
+  Scrunch & Create - Trending Now Product Carousel Section
+  Why: Renders the 4-card liquid-glass Trending Now showcase backed by live Shopify products,
+  complete with Bestseller badges, interactive Wishlist hearts, dynamic discount percentages,
+  clean INR pricing, carousel arrows, and 1-click AJAX Add-to-Cart.
+{% endcomment %}
+
+<div class="sc-trending-section sc-reveal" data-sc-carousel>
+  <div class="sc-container">
+    <div class="sc-section-head">
+      <h2 class="sc-section-head__title">
+        <span>{{ section.settings.heading | default: 'Trending Now' | escape }}</span>
+        <span aria-hidden="true">🔥</span>
+      </h2>
+      <div class="sc-carousel-arrows">
+        <button type="button" class="sc-glass-circle-btn" data-sc-carousel-prev aria-label="Previous trending products">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="sc-glass-circle-btn" data-sc-carousel-next aria-label="Next trending products">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    {%- liquid
+      assign has_block_products = false
+      for block in section.blocks
+        if block.settings.product != blank or block.settings.product_handle != blank
+          assign has_block_products = true
+          break
+        endif
+      endfor
+    -%}
+
+    <div class="sc-trending-track{% if section.blocks.size > 4 or section.settings.enable_scroll %} sc-trending-track--scroll{% endif %}" data-sc-carousel-track>
+      {%- if has_block_products -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign prod = block.settings.product
+            if prod == blank and block.settings.product_handle != blank
+              for candidate in collections['all'].products
+                if candidate.handle == block.settings.product_handle
+                  assign prod = candidate
+                  break
+                endif
+              endfor
+            endif
+          -%}
+          {%- if prod != blank and prod.title != blank -%}
+            {%- liquid
+              assign first_var = prod.selected_or_first_available_variant
+              assign prod_url = prod.url | within: nil
+              assign price_str = prod.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+              unless price_str contains '₹'
+                assign price_str = '₹' | append: price_str
+              endunless
+              assign compare_str = ''
+              assign discount_pct = 0
+              if prod.compare_at_price > prod.price
+                assign compare_str = prod.compare_at_price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+                unless compare_str contains '₹'
+                  assign compare_str = '₹' | append: compare_str
+                endunless
+                assign diff = prod.compare_at_price | minus: prod.price
+                assign discount_pct = diff | times: 100 | divided_by: prod.compare_at_price
+              endif
+              assign prod_img_url = ''
+              if prod.featured_media != blank
+                assign prod_img_url = prod.featured_media | image_url: width: 600
+              endif
+              assign rating_val = prod.metafields.reviews.rating.value | default: block.settings.rating | default: '4.8'
+              assign review_cnt = prod.metafields.reviews.rating_count.value | default: block.settings.review_count | default: '146'
+            -%}
+            <article class="sc-tcard" {{ block.shopify_attributes }}>
+              <div class="sc-tcard__media">
+                <a href="{{ prod_url }}" aria-label="{{ prod.title | escape }}">
+                  {%- if prod.featured_media != blank -%}
+                    <img
+                      src="{{ prod_img_url }}"
+                      srcset="{{ prod.featured_media | image_url: width: 280 }} 280w, {{ prod_img_url }} 500w"
+                      sizes="(max-width: 749px) 46vw, 280px"
+                      alt="{{ prod.featured_media.alt | default: prod.title | escape }}"
+                      loading="lazy"
+                      decoding="async"
+                      width="400"
+                      height="350"
+                    >
+                  {%- else -%}
+                    <img
+                      src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+                      alt="{{ prod.title | escape }}"
+                      loading="lazy"
+                      decoding="async"
+                      width="400"
+                      height="350"
+                    >
+                  {%- endif -%}
+                </a>
+
+                {%- if block.settings.show_bestseller or prod.tags contains 'bestseller' -%}
+                  <span class="sc-tcard__badge">{{ block.settings.badge_label | default: 'Bestseller' | escape }}</span>
+                {%- endif -%}
+
+                <button
+                  type="button"
+                  class="sc-wishlist-btn"
+                  aria-label="Add {{ prod.title | escape }} to wishlist"
+                  aria-pressed="false"
+                  data-product-id="{{ prod.id }}"
+                  data-product-handle="{{ prod.handle | escape }}"
+                  data-product-title="{{ prod.title | escape }}"
+                  data-product-price="{{ price_str | escape }}"
+                  data-product-image="{{ prod_img_url | escape }}"
+                  data-product-url="{{ prod_url | escape }}"
+                  data-variant-id="{{ first_var.id }}"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="sc-tcard__body">
+                <h3 class="sc-tcard__title">
+                  <a href="{{ prod_url }}">{{ prod.title | escape }}</a>
+                </h3>
+                <div class="sc-tcard__rating">
+                  <span class="visually-hidden">Rated {{ rating_val }} out of 5 based on {{ review_cnt }} reviews</span>
+                  <span class="sc-star-gold" aria-hidden="true">★</span>
+                  <span aria-hidden="true">{{ rating_val }}</span>
+                  <span class="sc-tcard__rating-count" aria-hidden="true">({{ review_cnt }})</span>
+                </div>
+                <div class="sc-tcard__footer">
+                  <div class="sc-tcard__prices">
+                    <span class="sc-price-now">{{ price_str }}</span>
+                    {%- if compare_str != blank -%}
+                      <span class="sc-price-was">{{ compare_str }}</span>
+                    {%- endif -%}
+                    {%- if discount_pct > 0 -%}
+                      <span class="sc-discount-pill">-{{ discount_pct }}%</span>
+                    {%- endif -%}
+                  </div>
+                  <button
+                    type="button"
+                    class="sc-quick-atc-btn"
+                    aria-label="Add {{ prod.title | escape }} to cart"
+                    data-variant-id="{{ first_var.id }}"
+                    data-product-url="{{ prod_url | escape }}"
+                    {% unless first_var.available %}disabled{% endunless %}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="9" cy="21" r="1"></circle>
+                      <circle cx="20" cy="21" r="1"></circle>
+                      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if has_block_products == false or section.blocks.size == 0 -%}
+        {%- assign source_col = section.settings.collection | default: collections['all'] -%}
+        {%- for prod in source_col.products limit: 8 -%}
+          {%- liquid
+            assign first_var = prod.selected_or_first_available_variant
+            assign prod_url = prod.url | within: nil
+            assign price_str = prod.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+            unless price_str contains '₹'
+              assign price_str = '₹' | append: price_str
+            endunless
+            assign compare_str = ''
+            assign discount_pct = 0
+            if prod.compare_at_price > prod.price
+              assign compare_str = prod.compare_at_price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+              unless compare_str contains '₹'
+                assign compare_str = '₹' | append: compare_str
+              endunless
+              assign diff = prod.compare_at_price | minus: prod.price
+              assign discount_pct = diff | times: 100 | divided_by: prod.compare_at_price
+            endif
+            assign prod_img_url = ''
+            if prod.featured_media != blank
+              assign prod_img_url = prod.featured_media | image_url: width: 600
+            endif
+          -%}
+          <article class="sc-tcard">
+            <div class="sc-tcard__media">
+              <a href="{{ prod_url }}" aria-label="{{ prod.title | escape }}">
+                {%- if prod.featured_media != blank -%}
+                  <img src="{{ prod_img_url }}" alt="{{ prod.title | escape }}" loading="lazy" decoding="async" width="400" height="350">
+                {%- endif -%}
+              </a>
+              {%- if forloop.index == 1 or forloop.index == 4 -%}
+                <span class="sc-tcard__badge">Bestseller</span>
+              {%- endif -%}
+              <button
+                type="button"
+                class="sc-wishlist-btn"
+                aria-label="Add {{ prod.title | escape }} to wishlist"
+                aria-pressed="false"
+                data-product-id="{{ prod.id }}"
+                data-product-handle="{{ prod.handle | escape }}"
+                data-product-title="{{ prod.title | escape }}"
+                data-product-price="{{ price_str | escape }}"
+                data-product-image="{{ prod_img_url | escape }}"
+                data-product-url="{{ prod_url | escape }}"
+                data-variant-id="{{ first_var.id }}"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="sc-tcard__body">
+              <h3 class="sc-tcard__title"><a href="{{ prod_url }}">{{ prod.title | escape }}</a></h3>
+              <div class="sc-tcard__rating">
+                <span class="sc-star-gold" aria-hidden="true">★</span>
+                <span>4.8</span>
+                <span class="sc-tcard__rating-count">(128)</span>
+              </div>
+              <div class="sc-tcard__footer">
+                <div class="sc-tcard__prices">
+                  <span class="sc-price-now">{{ price_str }}</span>
+                  {%- if compare_str != blank -%}<span class="sc-price-was">{{ compare_str }}</span>{%- endif -%}
+                  {%- if discount_pct > 0 -%}<span class="sc-discount-pill">-{{ discount_pct }}%</span>{%- endif -%}
+                </div>
+                <button
+                  type="button"
+                  class="sc-quick-atc-btn"
+                  aria-label="Add {{ prod.title | escape }} to cart"
+                  data-variant-id="{{ first_var.id }}"
+                  data-product-url="{{ prod_url | escape }}"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Scrunch Trending Now",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Trending Now"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Fallback Collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_scroll",
+      "label": "Enable Horizontal Scroll Carousel",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trending_product",
+      "name": "Trending Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "product_handle",
+          "label": "Product Handle Fallback"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_bestseller",
+          "label": "Show Bestseller Badge",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "badge_label",
+          "label": "Badge Text",
+          "default": "Bestseller"
+        },
+        {
+          "type": "text",
+          "id": "rating",
+          "label": "Fallback Rating",
+          "default": "4.7"
+        },
+        {
+          "type": "text",
+          "id": "review_count",
+          "label": "Fallback Review Count",
+          "default": "146"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Scrunch Trending Now",
+      "blocks": [
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "scrunchie-classic",
+            "show_bestseller": true,
+            "rating": "4.8",
+            "review_count": "219"
+          }
+        },
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairbow-satin",
+            "show_bestseller": false,
+            "rating": "4.7",
+            "review_count": "146"
+          }
+        },
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairclip-rose",
+            "show_bestseller": false,
+            "rating": "4.6",
+            "review_count": "98"
+          }
+        },
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "gifthamper",
+            "show_bestseller": true,
+            "rating": "4.8",
+            "review_count": "76"
+          }
+        },
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "scrunchie-tulip-sheer",
+            "show_bestseller": false,
+            "rating": "4.9",
+            "review_count": "112"
+          }
+        },
+        {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairbow-jimmychoo",
+            "show_bestseller": false,
+            "rating": "4.8",
+            "review_count": "84"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
