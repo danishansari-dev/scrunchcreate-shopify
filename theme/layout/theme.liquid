@@ -24,7 +24,6 @@
     {%- endif -%}
 
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdn.shopify.com">
     {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
@@ -65,6 +64,14 @@
         Explore our handcrafted {{ collection.title | downcase }} collection at Scrunch & Create. Premium artisan-made hair accessories with fast dispatch across India.
       {%- elsif request.page_type == 'product' and product.description != blank -%}
         Buy {{ product.title }} handcrafted in India. {{ product.description | strip_html | truncatewords: 20 | escape }}
+      {%- elsif request.page_type == 'page' and page.handle == 'track-order' -%}
+        Track your Scrunch & Create order in real time using your order number or Delhivery AWB tracking ID. Fast updates on handcrafted scrunchies &amp; gifts.
+      {%- elsif request.page_type == 'page' and page.handle == 'contact' -%}
+        Contact Scrunch &amp; Create for custom bulk hampers, bridal floral jewellery enquiries, or order support via WhatsApp, email, or phone.
+      {%- elsif request.page_type == 'page' and page.title != blank -%}
+        {{ page.title | escape }} &ndash; {% if page.content != blank %}{{ page.content | strip_html | truncatewords: 22 | escape }}{% else %}Official store information and customer support from Scrunch &amp; Create India.{% endif %}
+      {%- elsif request.page_type == 'blog' and blog.title != blank -%}
+        Read {{ blog.title | escape }} from Scrunch &amp; Create &ndash; styling tips, hair care guides, and handcrafted accessory stories from India.
       {%- else -%}
         Scrunch & Create &ndash; Premium handcrafted scrunchies, hair bows, and artisan hair accessories made with care in India.
       {%- endif -%}
@@ -97,6 +104,11 @@
       to claim website attribution, enable rich pins, and track merchant analytics.
     {%- endcomment -%}
     <meta name="p:domain_verify" content="c102c10cdd8df17b188cd1019640f7c4"/>
+
+    {%- comment -%}
+      Why this exists: Verifies website ownership of scrunchcreate.com for Google Business Profile.
+    {%- endcomment -%}
+    <meta name="business-profile-verification" content="Ws07B4stxob-0nVl0DC4xvsP9czwc0DBG4JSPMsrQOw">
 
     {% render 'meta-tags' %}
     {% render 'scrunch-seo-schema' %}
@@ -365,6 +377,37 @@
         font-weight: var(--font-body-weight);
       }
 
+      /* Why: Critical positioning for ambient backdrop and off-canvas drawers prevents ~0.39 desktop CLS before deferred CSS loads. */
+      .sc-ambient-backdrop {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .sc-bg-ribbon {
+        position: absolute;
+        width: 640px;
+        height: 640px;
+      }
+
+      .drawer:not(.active),
+      .sc-wishlist-drawer:not(.is-open) {
+        position: fixed;
+        inset: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      /* Why: High-contrast skip link surface eliminates WCAG 2.57:1 contrast failure on pink button tokens. */
+      .skip-to-content-link,
+      .skip-to-content-link.button {
+        background-color: #4a1c40 !important;
+        color: #ffffff !important;
+      }
+
       @media screen and (min-width: 750px) {
         body {
           font-size: 1.6rem;
@@ -373,7 +416,7 @@
     {% endstyle %}
 
     {% comment %}theme-check-disable RemoteAsset{% endcomment %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     {% comment %}
       Why: Load Google Fonts asynchronously via media="print" + onload swap so font CSS does not block first paint.
