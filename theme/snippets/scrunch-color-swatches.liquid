@@ -18,76 +18,11 @@
   <div class="sc-swatches-row" role="radiogroup" aria-label="Available Colors for {{ product.title | escape }}">
     {%- for value in color_option.values limit: 5 -%}
       {%- liquid
-        assign downcased_val = value | downcase | replace: ' ', '-' | replace: '_', '-'
         assign raw_downcased_val = value | downcase | strip
-        assign bg_style = 'background-color: #e5d8dc;'
-
-        case downcased_val
-          when 'black'
-            assign bg_style = 'background-color: #1C1C1C;'
-          when 'white'
-            assign bg_style = 'background-color: #FFFFFF;'
-          when 'red', 'cherry-red', 'ruby'
-            assign bg_style = 'background-color: #C81D31;'
-          when 'pink', 'baby-pink', 'blush'
-            assign bg_style = 'background-color: #F4A6B8;'
-          when 'hot-pink', 'rose-pink', 'magenta'
-            assign bg_style = 'background-color: #D84B78;'
-          when 'mauve'
-            assign bg_style = 'background-color: #B784A7;'
-          when 'plum', 'wine', 'burgundy', 'maroon'
-            assign bg_style = 'background-color: #5C1D36;'
-          when 'emerald', 'green', 'bottle-green', 'dark-green'
-            assign bg_style = 'background-color: #1D5A3A;'
-          when 'sage', 'mint', 'mint-green', 'light-mint', 'sage-green'
-            assign bg_style = 'background-color: #99C7A8;'
-          when 'olive', 'olive-green', 'metallic-olive'
-            assign bg_style = 'background-color: #708238;'
-          when 'navy', 'navy-blue', 'royal-blue'
-            assign bg_style = 'background-color: #1D2A54;'
-          when 'petrol', 'petrol-blue', 'teal'
-            assign bg_style = 'background-color: #006674;'
-          when 'sky-blue', 'powder-blue', 'baby-blue'
-            assign bg_style = 'background-color: #8EB8D8;'
-          when 'yellow', 'mustard', 'lemon', 'light-yellow'
-            assign bg_style = 'background-color: #F4C430;'
-          when 'lavender', 'lilac', 'purple'
-            assign bg_style = 'background-color: #B8A4C8;'
-          when 'brown', 'chocolate', 'coffee', 'golden-brown'
-            assign bg_style = 'background-color: #6E473B;'
-          when 'beige', 'cream', 'nude', 'ivory'
-            assign bg_style = 'background-color: #F5EBE1;'
-          when 'gold', 'golden', 'saffron', 'champagne'
-            assign bg_style = 'background-color: #D4AF37;'
-          when 'silver', 'grey', 'gray'
-            assign bg_style = 'background-color: #C5C5C5;'
-          when 'pistachio'
-            assign bg_style = 'background-color: #93C572;'
-          when 'peach', 'peach-cream', 'peach-pink'
-            assign bg_style = 'background-color: #FBBF9A;'
-          when 'orange', 'rust', 'coral'
-            assign bg_style = 'background-color: #E86A58;'
-          when 'combo', 'mixed', 'triple-colour'
-            assign bg_style = 'background: linear-gradient(135deg, #F4A6B8 0%, #B8A4C8 50%, #8EB8D8 100%);'
-          when 'standard'
-            assign bg_style = 'background-color: #D1989E;'
-          when 'tulip', 'tulip-sheer', 'satin-tulip'
-            assign bg_style = 'background-color: #E88299;'
-          when '3-layered'
-            assign bg_style = 'background: linear-gradient(135deg, #FADBD8 0%, #EDBB99 50%, #D5F5E3 100%);'
-          when 'jimmi-choo'
-            assign bg_style = 'background: linear-gradient(135deg, #D7BDE2 0%, #F9E79F 100%);'
-          when 'mini-bow'
-            assign bg_style = 'background-color: #F5B7B1;'
-          when 'pigtail'
-            assign bg_style = 'background-color: #AED6F1;'
-          when 'princess'
-            assign bg_style = 'background-color: #F9E79F;'
-          when 'scarf'
-            assign bg_style = 'background-color: #A3E4D7;'
-          else
-            assign bg_style = 'background: linear-gradient(135deg, #F4A6B8 0%, #E8DCC8 100%);'
-        endcase
+        capture bg_style
+          render 'scrunch-swatch-color', value: value
+        endcapture
+        assign bg_style = bg_style | strip
 
         # 1. Look for matching variant
         assign matched_variant = null

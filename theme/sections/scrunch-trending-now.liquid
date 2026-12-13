@@ -72,8 +72,8 @@
               if prod.featured_media != blank
                 assign prod_img_url = prod.featured_media | image_url: width: 600
               endif
-              assign rating_val = prod.metafields.reviews.rating.value | default: block.settings.rating | default: '4.8'
-              assign review_cnt = prod.metafields.reviews.rating_count.value | default: block.settings.review_count | default: '146'
+              assign rating_val = prod.metafields.reviews.rating.value
+              assign review_cnt = prod.metafields.reviews.rating_count.value
             -%}
             <article class="sc-tcard" {{ block.shopify_attributes }}>
               <div class="sc-tcard__media">
@@ -128,12 +128,18 @@
                 <h3 class="sc-tcard__title">
                   <a href="{{ prod_url }}">{{ prod.title | escape }}</a>
                 </h3>
-                <div class="sc-tcard__rating">
-                  <span class="visually-hidden">Rated {{ rating_val }} out of 5 based on {{ review_cnt }} reviews</span>
-                  <span class="sc-star-gold" aria-hidden="true">★</span>
-                  <span aria-hidden="true">{{ rating_val }}</span>
-                  <span class="sc-tcard__rating-count" aria-hidden="true">({{ review_cnt }})</span>
-                </div>
+                {%- if rating_val != blank and review_cnt != blank -%}
+                  <div class="sc-tcard__rating">
+                    <span class="visually-hidden">Rated {{ rating_val }} out of 5 based on {{ review_cnt }} reviews</span>
+                    <span class="sc-star-gold" aria-hidden="true">★</span>
+                    <span aria-hidden="true">{{ rating_val }}</span>
+                    <span class="sc-tcard__rating-count" aria-hidden="true">({{ review_cnt }})</span>
+                  </div>
+                {%- else -%}
+                  <div class="sc-tcard__rating">
+                    <span class="sc-tcard__rating-count">Handcrafted in India</span>
+                  </div>
+                {%- endif -%}
                 <div class="sc-tcard__footer">
                   <div class="sc-tcard__prices">
                     <span class="sc-price-now">{{ price_str }}</span>
@@ -221,9 +227,13 @@
             <div class="sc-tcard__body">
               <h3 class="sc-tcard__title"><a href="{{ prod_url }}">{{ prod.title | escape }}</a></h3>
               <div class="sc-tcard__rating">
-                <span class="sc-star-gold" aria-hidden="true">★</span>
-                <span>4.8</span>
-                <span class="sc-tcard__rating-count">(128)</span>
+                {%- if prod.metafields.reviews.rating.value != blank and prod.metafields.reviews.rating_count.value != blank -%}
+                  <span class="sc-star-gold" aria-hidden="true">★</span>
+                  <span>{{ prod.metafields.reviews.rating.value }}</span>
+                  <span class="sc-tcard__rating-count">({{ prod.metafields.reviews.rating_count.value }})</span>
+                {%- else -%}
+                  <span class="sc-tcard__rating-count">Handcrafted in India</span>
+                {%- endif -%}
               </div>
               <div class="sc-tcard__footer">
                 <div class="sc-tcard__prices">

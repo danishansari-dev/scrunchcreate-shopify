@@ -81,6 +81,42 @@
       additional_props: input_dataset
     %}
   {%- elsif picker_type == 'button' -%}
+    {%- liquid
+      assign option_down = option.name | downcase
+      assign show_pill_dot = false
+      assign swatch_thumb_media = null
+      if option_down contains 'color' or option_down contains 'colour' or option_down contains 'shade' or option_down contains 'style'
+        assign show_pill_dot = true
+        capture pill_dot_bg
+          render 'scrunch-swatch-color', value: value
+        endcapture
+        assign pill_dot_bg = pill_dot_bg | strip
+
+        if is_pdp
+          assign val_slug = value | downcase | strip | replace: ' ', '-'
+          assign dash_val_slug = '-' | append: val_slug | append: '-'
+          for m in product.media
+            assign m_src_down = m.src | downcase
+            if m_src_down contains dash_val_slug
+              assign swatch_thumb_media = m
+              break
+            endif
+          endfor
+          if swatch_thumb_media == null
+            for m in product.media
+              assign m_src_down = m.src | downcase
+              if m_src_down contains val_slug
+                assign swatch_thumb_media = m
+                break
+              endif
+            endfor
+          endif
+          if swatch_thumb_media == null and value.variant.featured_media != null
+            assign swatch_thumb_media = value.variant.featured_media
+          endif
+        endif
+      endif
+    -%}
     <input
       type="radio"
       id="{{ input_id }}"
@@ -95,8 +131,35 @@
       {% endif %}
       {{ input_dataset }}
     >
-    <label for="{{ input_id }}">
-      {{ value -}}
+    <label
+      for="{{ input_id }}"
+      data-option-position="{{ option.position }}"
+      data-option-value="{{ escaped_value }}"
+      {% if swatch_thumb_media %}data-swatch-media-id="{{ section.id }}-{{ swatch_thumb_media.id }}"{% endif %}
+      class="{% if is_pdp and show_pill_dot %}sc-amz-swatch-card{% elsif show_pill_dot %}sc-variant-pill--with-dot{% elsif is_pdp %}sc-amz-size-pill{% endif %}"
+    >
+      {%- if is_pdp and show_pill_dot -%}
+        <span class="sc-amz-swatch-card__media">
+          {%- if swatch_thumb_media != null -%}
+            <img
+              src="{{ swatch_thumb_media.preview_image | image_url: width: 100 }}"
+              alt="{{ escaped_value }}"
+              width="36"
+              height="36"
+              loading="eager"
+              decoding="async"
+            >
+          {%- else -%}
+            <span class="sc-amz-swatch-card__dot" style="{{ pill_dot_bg }}" aria-hidden="true"></span>
+          {%- endif -%}
+        </span>
+        <span class="sc-amz-swatch-card__label">{{ value -}}</span>
+      {%- else -%}
+        {%- if show_pill_dot -%}
+          <span class="sc-pill-swatch-dot" style="{{ pill_dot_bg }}" aria-hidden="true"></span>
+        {%- endif -%}
+        <span class="sc-pill-swatch-label">{{ value -}}</span>
+      {%- endif -%}
       {{ label_unavailable }}
     </label>
   {%- elsif picker_type == 'dropdown' or picker_type == 'swatch_dropdown' -%}

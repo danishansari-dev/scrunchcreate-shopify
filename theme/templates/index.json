@@ -6,32 +6,60 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "heading": "Handmade Hair Bows & Accessories",
-            "cta_link": "/collections/all"
+            "brand_title": "Scrunch & Create",
+            "heading": "Handmade Hair Accessories",
+            "subheading": "Every Piece Tells a Story",
+            "cta_label": "Shop Collection",
+            "cta_link": "/collections/all",
+            "secondary_cta_label": "New Arrivals",
+            "secondary_cta_link": "/collections/all?sort_by=created-descending"
           }
         },
         "slide_2": {
           "type": "slide",
           "settings": {
-            "heading": "Curated Gift Hampers",
-            "cta_link": "/collections/gift-hampers"
+            "brand_title": "Satin Hair Bows",
+            "heading": "Crafted to Shine",
+            "subheading": "Snag-Free French Barrette Clips",
+            "cta_label": "Shop Hair Bows",
+            "cta_link": "/collections/hair-bows",
+            "secondary_cta_label": "Bestsellers",
+            "secondary_cta_link": "/collections/all"
           }
         },
         "slide_3": {
           "type": "slide",
           "settings": {
-            "heading": "Artisanal Satin Scrunchies",
-            "cta_link": "/collections/scrunchies"
+            "brand_title": "Gift Hampers",
+            "heading": "Curated With Love",
+            "subheading": "Ready-to-Gift Keepsake Boxes",
+            "cta_label": "Explore Hampers",
+            "cta_link": "/collections/gift-hampers",
+            "secondary_cta_label": "Shop Collection",
+            "secondary_cta_link": "/collections/all"
+          }
+        },
+        "slide_4": {
+          "type": "slide",
+          "settings": {
+            "brand_title": "Flower Jewellery",
+            "heading": "Haldi & Festive Edit",
+            "subheading": "Artisanal Floral Sets Made in India",
+            "cta_label": "Shop Jewellery",
+            "cta_link": "/collections/flower-jewellery",
+            "secondary_cta_label": "View All",
+            "secondary_cta_link": "/collections/all"
           }
         }
       },
       "block_order": [
         "slide_1",
         "slide_2",
-        "slide_3"
+        "slide_3",
+        "slide_4"
       ],
       "settings": {
-        "autoplay": 4000
+        "autoplay": 5000
       }
     },
     "scrunch_features": {
@@ -40,33 +68,41 @@
         "f_1": {
           "type": "feature",
           "settings": {
-            "icon": "truck",
-            "title": "Free Shipping",
-            "subtitle": "On orders above ₹499"
+            "icon": "heart",
+            "title": "Handmade",
+            "subtitle": "with Love"
           }
         },
         "f_2": {
           "type": "feature",
           "settings": {
-            "icon": "shield",
-            "title": "Quality Assured",
-            "subtitle": "Premium handmade products"
+            "icon": "leaf",
+            "title": "Premium",
+            "subtitle": "Fabrics"
           }
         },
         "f_3": {
           "type": "feature",
           "settings": {
-            "icon": "box",
-            "title": "Eco Packaging",
-            "subtitle": "Sustainable & beautiful"
+            "icon": "truck",
+            "title": "Fast & Safe",
+            "subtitle": "Delivery"
           }
         },
         "f_4": {
           "type": "feature",
           "settings": {
-            "icon": "heart",
-            "title": "Made with Love",
-            "subtitle": "Handcrafted in India"
+            "icon": "shield",
+            "title": "Secure",
+            "subtitle": "Payments"
+          }
+        },
+        "f_5": {
+          "type": "feature",
+          "settings": {
+            "icon": "box",
+            "title": "Easy",
+            "subtitle": "Returns"
           }
         }
       },
@@ -74,9 +110,160 @@
         "f_1",
         "f_2",
         "f_3",
-        "f_4"
+        "f_4",
+        "f_5"
       ],
       "settings": {}
+    },
+    "scrunch_categories": {
+      "type": "scrunch-categories",
+      "blocks": {
+        "cat_1": {
+          "type": "category",
+          "settings": {
+            "title": "Scrunchies",
+            "product_handle": "scrunchie-combo",
+            "link": "/collections/scrunchies"
+          }
+        },
+        "cat_2": {
+          "type": "category",
+          "settings": {
+            "title": "Hair Bows",
+            "product_handle": "hairbow-satin",
+            "link": "/collections/hair-bows"
+          }
+        },
+        "cat_3": {
+          "type": "category",
+          "settings": {
+            "title": "Hairclips",
+            "product_handle": "hairclip-rose",
+            "link": "/collections/hair-clips"
+          }
+        },
+        "cat_4": {
+          "type": "category",
+          "settings": {
+            "title": "Gift Hampers",
+            "product_handle": "gifthamper",
+            "link": "/collections/gift-hampers"
+          }
+        },
+        "cat_5": {
+          "type": "category",
+          "settings": {
+            "title": "Flower Jewellery",
+            "product_handle": "flowerjewellery-rose",
+            "link": "/collections/flower-jewellery"
+          }
+        },
+        "cat_6": {
+          "type": "category",
+          "settings": {
+            "title": "Headbands",
+            "product_handle": "hairbow-satin-tulip",
+            "link": "/collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "cat_1",
+        "cat_2",
+        "cat_3",
+        "cat_4",
+        "cat_5",
+        "cat_6"
+      ],
+      "settings": {
+        "heading": "Shop by Category",
+        "view_all_label": "View All",
+        "view_all_link": "/collections"
+      }
+    },
+    "scrunch_trending_now": {
+      "type": "scrunch-trending-now",
+      "blocks": {
+        "t_1": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "scrunchie-classic",
+            "show_bestseller": true,
+            "badge_label": "Bestseller",
+            "rating": "4.8",
+            "review_count": "219"
+          }
+        },
+        "t_2": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairbow-satin",
+            "show_bestseller": false,
+            "rating": "4.7",
+            "review_count": "146"
+          }
+        },
+        "t_3": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairclip-rose",
+            "show_bestseller": false,
+            "rating": "4.6",
+            "review_count": "98"
+          }
+        },
+        "t_4": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "gifthamper",
+            "show_bestseller": true,
+            "badge_label": "Bestseller",
+            "rating": "4.8",
+            "review_count": "76"
+          }
+        },
+        "t_5": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "scrunchie-tulip-sheer",
+            "show_bestseller": false,
+            "rating": "4.9",
+            "review_count": "112"
+          }
+        },
+        "t_6": {
+          "type": "trending_product",
+          "settings": {
+            "product_handle": "hairbow-jimmychoo",
+            "show_bestseller": false,
+            "rating": "4.8",
+            "review_count": "84"
+          }
+        }
+      },
+      "block_order": [
+        "t_1",
+        "t_2",
+        "t_3",
+        "t_4",
+        "t_5",
+        "t_6"
+      ],
+      "settings": {
+        "heading": "Trending Now",
+        "collection": "all",
+        "enable_scroll": true
+      }
+    },
+    "scrunch_hamper_banner": {
+      "type": "scrunch-hamper-banner",
+      "settings": {
+        "heading": "Gift Hampers",
+        "subheading": "For Every Occasion",
+        "occasions": "Birthdays  |  Anniversaries  |  Returns  |  Just Because",
+        "cta_label": "Explore Hampers",
+        "cta_link": "/collections/gift-hampers"
+      }
     },
     "scrunch_collections": {
       "type": "scrunch-collections",
@@ -84,41 +271,46 @@
         "c_1": {
           "type": "collection_card",
           "settings": {
-            "title": "Scrunchies",
-            "badge": "24 styles",
-            "desc": "Luxurious fabric scrunchies that care for your hair",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597198/scrunchcreate/products/scrunchie/classic/brown/sc-scrunchie-classic-brown-1.webp",
+            "title": "Everyday Essentials",
+            "desc": "For daily looks",
+            "product_handle": "scrunchie-satin-mini",
             "link": "/collections/scrunchies"
           }
         },
         "c_2": {
           "type": "collection_card",
           "settings": {
-            "title": "Hair Bows",
-            "badge": "18 styles",
-            "desc": "Elegant bows for a sophisticated touch",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597148/scrunchcreate/products/hairbow/satin/black/sc-hairbow-satin-black-1.webp",
+            "title": "Premium Satin",
+            "desc": "Soft & Luxe",
+            "product_handle": "scrunchie-tulip-sheer",
             "link": "/collections/hair-bows"
           }
         },
         "c_3": {
           "type": "collection_card",
           "settings": {
-            "title": "Hairclips",
-            "badge": "12 styles",
-            "desc": "Elegant clips for a stylish look",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597566/scrunchcreate/products/hairclip/rose/red/sc-hairclip-rose-red-1.webp",
-            "link": "/collections/hair-clips"
+            "title": "Printed Collection",
+            "desc": "Fun & Colorful",
+            "product_handle": "scrunchie-satin-printed",
+            "link": "/products/scrunchie-satin-printed"
           }
         },
         "c_4": {
           "type": "collection_card",
           "settings": {
-            "title": "Gift Hampers",
-            "badge": "12 styles",
-            "desc": "Curated gift sets for your loved ones",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597038/scrunchcreate/products/gifthamper/sc-gifthamper-1.webp",
-            "link": "/collections/gift-hampers"
+            "title": "Velvet Collection",
+            "desc": "Rich & Elegant",
+            "product_handle": "hairbow-velvet",
+            "link": "/products/hairbow-velvet"
+          }
+        },
+        "c_5": {
+          "type": "collection_card",
+          "settings": {
+            "title": "Jimmy Choo",
+            "desc": "Shiny & Premium",
+            "product_handle": "hairbow-jimmychoo",
+            "link": "/products/hairbow-jimmychoo"
           }
         }
       },
@@ -126,88 +318,62 @@
         "c_1",
         "c_2",
         "c_3",
-        "c_4"
+        "c_4",
+        "c_5"
       ],
       "settings": {
-        "heading": "Discover Our Collections",
-        "subheading": "Handmade for every occasion"
+        "heading": "Shop by Collection",
+        "view_all_label": "View All",
+        "view_all_link": "/collections"
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
-      "settings": {
-        "title": "Customer Favourites",
-        "heading_size": "h2",
-        "description": "<p>Our most loved hair accessories, handmade with care</p>",
-        "show_description": true,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": true,
-        "image_ratio": "square",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": true,
-        "quick_add": "standard",
-        "columns_mobile": "2",
-        "padding_top": 40,
-        "padding_bottom": 40
-      }
-    },
-    "scrunch_kits": {
-      "type": "scrunch-kits",
+    "scrunch_customer_favourites": {
+      "type": "scrunch-customer-favourites",
       "blocks": {
-        "kit_1": {
-          "type": "kit",
+        "fav_1": {
+          "type": "favourite_product",
           "settings": {
-            "badge": "SAVE 20%",
-            "title": "Everyday Polish Kit",
-            "desc": "2 Classic scrunchies + 1 Satin bow in a signature gift box.",
-            "price": "₹199",
-            "compare_price": "₹249",
-            "link": "/collections/gift-hampers"
+            "product_handle": "scrunchie-classic",
+            "rating": "4.8",
+            "review_count": "219"
           }
         },
-        "kit_2": {
-          "type": "kit",
+        "fav_2": {
+          "type": "favourite_product",
           "settings": {
-            "badge": "BESTSELLER",
-            "title": "Festive Bloom Kit",
-            "desc": "Rose Flower Jewellery set + 2 Tulip scrunchies for special events.",
-            "price": "₹399",
-            "compare_price": "₹499",
-            "link": "/collections/flower-jewellery"
+            "product_handle": "hairclip-rose",
+            "rating": "4.6",
+            "review_count": "98"
           }
         },
-        "kit_3": {
-          "type": "kit",
+        "fav_3": {
+          "type": "favourite_product",
           "settings": {
-            "badge": "LUXURY BOX",
-            "title": "Satin Hamper Luxury Kit",
-            "desc": "Complete accessory wardrobe in hand-tied luxury packaging.",
-            "price": "₹699",
-            "compare_price": "₹799",
-            "link": "/collections/gift-hampers"
+            "product_handle": "hairbow-satin",
+            "rating": "4.7",
+            "review_count": "146"
+          }
+        },
+        "fav_4": {
+          "type": "favourite_product",
+          "settings": {
+            "product_handle": "flowerjewellery-rose",
+            "rating": "4.6",
+            "review_count": "87"
           }
         }
       },
       "block_order": [
-        "kit_1",
-        "kit_2",
-        "kit_3"
+        "fav_1",
+        "fav_2",
+        "fav_3",
+        "fav_4"
       ],
       "settings": {
-        "heading": "The Kits & Gift Sets",
-        "subheading": "Curated sets — ready to gift or keep",
-        "view_all_text": "Shop all hampers",
-        "view_all_link": "/collections/gift-hampers"
+        "heading": "Customer Favourites",
+        "lifestyle_alt": "Girl wearing handmade pink satin hair bow",
+        "lifestyle_link": "/collections/hair-bows",
+        "collection": "all"
       }
     },
     "scrunch_testimonials": {
@@ -217,42 +383,24 @@
           "type": "review",
           "settings": {
             "rating": 5,
-            "date": "2 weeks ago",
-            "title": "Doesn't stretch out or cause tension headaches",
-            "review_text": "Most satin scrunchies lose their elasticity within days. These have a sturdy, resilient inner elastic that keeps my high bun in place all day without pulling. No crease marks when I let my hair down.",
-            "author": "Rhea K.",
-            "city": "Mumbai",
-            "hair_type": "Thick, Wavy Hair",
-            "product_name": "Classic Satin Scrunchie Set",
-            "product_url": "/collections/scrunchies"
+            "review_text": "The quality is amazing and packaging is so cute! Totally worth it ♡",
+            "author": "Priya S."
           }
         },
         "review_2": {
           "type": "review",
           "settings": {
             "rating": 5,
-            "date": "1 month ago",
-            "title": "The bow clip stays in place on fine hair",
-            "review_text": "I was worried the bow would slide down my straight hair, but the French barrette clip is high quality and grips securely without snagging. Wore it to a wedding reception and didn't have to adjust it once.",
-            "author": "Priyanka S.",
-            "city": "Kolkata",
-            "hair_type": "Fine, Straight Hair",
-            "product_name": "Satin Hair Bow Barrette",
-            "product_url": "/collections/hair-bows"
+            "review_text": "Received my order in 2 days. The scrunchies are so soft and premium!",
+            "author": "Ananya K."
           }
         },
         "review_3": {
           "type": "review",
           "settings": {
             "rating": 5,
-            "date": "3 weeks ago",
-            "title": "Ordered 4 hampers for bridesmaid boxes",
-            "review_text": "The presentation in the rigid keepsake box with the satin ribbon was stunning. Didn't even need to re-wrap them before gifting. All 4 arrived neatly packed with zero transit damage. Everyone loved them.",
-            "author": "Dr. Ananya S.",
-            "city": "Bengaluru",
-            "hair_type": "Gifted / Wedding Favors",
-            "product_name": "Curated Luxury Gift Hamper",
-            "product_url": "/collections/gift-hampers"
+            "review_text": "Beautiful and unique designs. I've already ordered again!",
+            "author": "Riya M."
           }
         }
       },
@@ -262,41 +410,18 @@
         "review_3"
       ],
       "settings": {
-        "eyebrow": "COMMUNITY LOVE",
-        "heading": "Real Words From Real Hair Lovers",
-        "subheading": "Honest thoughts from women who swapped damaging elastics for gentle, handmade accessories.",
-        "show_rating_summary": true,
-        "rating_summary_text": "4.8 out of 5 based on verified customer orders"
-      }
-    },
-    "scrunch_instagram": {
-      "type": "scrunch-instagram",
-      "blocks": {
-        "post_1": { "type": "post", "settings": {} },
-        "post_2": { "type": "post", "settings": {} },
-        "post_3": { "type": "post", "settings": {} },
-        "post_4": { "type": "post", "settings": {} }
-      },
-      "block_order": [
-        "post_1",
-        "post_2",
-        "post_3",
-        "post_4"
-      ],
-      "settings": {
-        "heading": "Follow Us on Instagram",
-        "handle": "@scrunch_and_create",
-        "instagram_url": "https://www.instagram.com/scrunch_and_create"
+        "heading": "What Our Customers Say"
       }
     }
   },
   "order": [
     "scrunch_hero_banner",
     "scrunch_features",
+    "scrunch_categories",
+    "scrunch_trending_now",
+    "scrunch_hamper_banner",
     "scrunch_collections",
-    "featured_collection",
-    "scrunch_kits",
-    "scrunch_testimonials",
-    "scrunch_instagram"
+    "scrunch_customer_favourites",
+    "scrunch_testimonials"
   ]
 }

@@ -34,7 +34,7 @@
                 </a>
               </li>
 
-              {%- assign categories_list = 'Hair Bows:HairBow:hair-bows,Scrunchies:Scrunchie:scrunchies,Gift Hampers:GiftHamper:gift-hampers,Flower Jewellery:FlowerJewellery:flower-jewellery,Hairclips:Hairclip:hairclips' | split: ',' -%}
+              {%- assign categories_list = 'Hair Bows:HairBow:hair-bows,Scrunchies:Scrunchie:scrunchies,Gift Hampers:GiftHamper:gift-hampers,Flower Jewellery:FlowerJewellery:flower-jewellery,Hairclips:Hairclip:hair-clips' | split: ',' -%}
 
               {%- for cat_item in categories_list -%}
                 {%- assign parts = cat_item | split: ':' -%}
@@ -98,6 +98,24 @@
                   </details>
                 </li>
               {%- endfor -%}
+              <li>
+                <a href="{{ routes.search_url }}" class="menu-drawer__menu-item list-menu__item link link--text focus-inset">
+                  Search Products
+                </a>
+              </li>
+              <li>
+                {% comment %}
+                  Why: Exposes Wishlist and Account inside mobile drawer for quick access on small screens.
+                {% endcomment %}
+                <button type="button" class="menu-drawer__menu-item list-menu__item link link--text focus-inset" data-wishlist-open style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
+                  ♡ Wishlist
+                </button>
+              </li>
+              <li>
+                <a href="{{ routes.account_url }}" class="menu-drawer__menu-item list-menu__item link link--text focus-inset">
+                  Account
+                </a>
+              </li>
               <li>
                 {% comment %}
                   Why: Primary entry point in mobile navigation drawer to the dedicated live order-tracking page (/pages/track-order).

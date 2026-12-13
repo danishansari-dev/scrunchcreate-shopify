@@ -41,6 +41,11 @@
             show_excerpt: true
           -%}
         </div>
+      {%- else -%}
+        <div class="center" style="grid-column: 1 / -1; padding: 3rem 1rem;">
+          <p>Stories, styling guides, and care tips are coming soon.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button">Explore All Products</a>
+        </div>
       {%- endfor -%}
     </div>
 

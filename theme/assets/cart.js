@@ -37,7 +37,7 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
 
     this.cartUpdateUnsubscriber = subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
       if (event.source === 'cart-items') return;
-      return this.onCartUpdate();
+      return this.onCartUpdate(event);
     });
   }
 
@@ -109,19 +109,32 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
     this.validateQuantity(event);
   }
 
-  onCartUpdate() {
+  onCartUpdate(event) {
     if (this.tagName === 'CART-DRAWER-ITEMS') {
+      // Skip redundant network refetch when initiator already returned cart-drawer section HTML
+      if (
+        event &&
+        (event.source === 'product-form' || event.source === 'cart-drawer-upsell' || event.source === 'cart-drawer-gift') &&
+        event.cartData &&
+        event.cartData.sections &&
+        event.cartData.sections['cart-drawer']
+      ) {
+        return Promise.resolve();
+      }
       return fetch(`${routes.cart_url}?section_id=cart-drawer`)
         .then((response) => response.text())
         .then((responseText) => {
           const html = new DOMParser().parseFromString(responseText, 'text/html');
-          const selectors = ['cart-drawer-items', '.cart-drawer__footer'];
-          for (const selector of selectors) {
-            const targetElement = document.querySelector(selector);
-            const sourceElement = html.querySelector(selector);
-            if (targetElement && sourceElement) {
-              targetElement.replaceWith(sourceElement);
-            }
+          const cartDrawerWrapper = this.closest('cart-drawer');
+          const sourceDrawer = html.querySelector('cart-drawer');
+          if (cartDrawerWrapper && sourceDrawer) {
+            cartDrawerWrapper.classList.toggle('is-empty', sourceDrawer.classList.contains('is-empty'));
+          }
+          const targetInner = document.querySelector('#CartDrawer .drawer__inner');
+          const sourceInner = html.querySelector('#CartDrawer .drawer__inner');
+          if (targetInner && sourceInner) {
+            targetInner.innerHTML = sourceInner.innerHTML;
+            cartDrawerWrapper?.afterDrawerRender?.();
           }
         })
         .catch((e) => {
@@ -188,6 +201,9 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
       sections_url: window.location.pathname,
     });
 
+    const cartItemsEl = this.querySelector('[data-sc-cart-scroll]') || document.querySelector('#CartDrawer [data-sc-cart-scroll]');
+    const preservedScrollTop = cartItemsEl ? cartItemsEl.scrollTop : 0;
+
     fetch(`${routes.cart_change_url}`, { ...fetchConfig(), ...{ body } })
       .then((response) => {
         return response.text();
@@ -229,6 +245,11 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
               section.selector
             );
           });
+          const updatedScrollContainer = document.querySelector('#CartDrawer [data-sc-cart-scroll]');
+          if (updatedScrollContainer && preservedScrollTop > 0) {
+            updatedScrollContainer.scrollTop = preservedScrollTop;
+          }
+          cartDrawerWrapper?.afterDrawerRender?.({ skipGiftSync: eventTarget === 'clear' });
           const updatedValue = parsedState.items[line - 1] ? parsedState.items[line - 1].quantity : undefined;
           let message = '';
           if (items.length === parsedState.items.length && updatedValue !== parseInt(quantityElement.value)) {
@@ -247,7 +268,10 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
               ? trapFocus(cartDrawerWrapper, lineItem.querySelector(`[name="${name}"]`))
               : lineItem.querySelector(`[name="${name}"]`).focus();
           } else if (parsedState.item_count === 0 && cartDrawerWrapper?.querySelector('.drawer__inner-empty')) {
-            trapFocus(cartDrawerWrapper.querySelector('.drawer__inner-empty'), cartDrawerWrapper.querySelector('a'));
+            trapFocus(
+              document.getElementById('CartDrawer') || cartDrawerWrapper.querySelector('.drawer__inner-empty'),
+              cartDrawerWrapper.querySelector('.sc-cart-empty__cta') || cartDrawerWrapper.querySelector('a')
+            );
           } else if (document.querySelector('.cart-item') && cartDrawerWrapper) {
             trapFocus(cartDrawerWrapper, document.querySelector('.cart-item__name'));
           }

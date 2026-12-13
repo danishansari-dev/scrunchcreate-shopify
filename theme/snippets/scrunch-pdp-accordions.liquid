@@ -3,6 +3,28 @@
   Why: Gives shoppers complete fabric specs, wear guide, care instructions, and return policies directly on the product page.
 {% endcomment %}
 
+{%- liquid
+  assign sc_type_down = product.type | default: '' | downcase
+  assign sc_title_down = product.title | default: '' | downcase
+  assign sc_is_bow_clip = false
+  assign sc_is_scrunchie = false
+  assign sc_is_hamper = false
+  assign sc_is_headband = false
+  assign sc_is_jewel = false
+
+  if sc_type_down contains 'bow' or sc_type_down contains 'clip' or sc_title_down contains 'bow' or sc_title_down contains 'clip'
+    assign sc_is_bow_clip = true
+  elsif sc_type_down contains 'scrunchie' or sc_title_down contains 'scrunchie'
+    assign sc_is_scrunchie = true
+  elsif sc_type_down contains 'hamper' or sc_title_down contains 'hamper'
+    assign sc_is_hamper = true
+  elsif sc_type_down contains 'headband' or sc_title_down contains 'headband'
+    assign sc_is_headband = true
+  elsif sc_type_down contains 'flower' or sc_type_down contains 'jewel' or sc_title_down contains 'flower' or sc_title_down contains 'jewel'
+    assign sc_is_jewel = true
+  endif
+-%}
+
 <div class="sc-pdp-accordions-wrapper">
   <!-- Accordion 1: Material & Craftsmanship -->
   <details class="sc-accordion-item" open>
@@ -17,26 +39,48 @@
     </summary>
     <div class="sc-accordion-content">
       <p>
-        {%- if product.type contains 'Hairbow' or product.title contains 'Hairbow' or product.title contains 'Bow' -%}
-          Crafted from ultra-luxurious, non-snagging shimmer satin fabric. Features a premium metal French barrette with secure clasp teeth that firmly holds fine, medium, or thick hair without pulling or causing scalp tension.
-        {%- elsif product.type contains 'Scrunchie' or product.title contains 'Scrunchie' -%}
-          Hand-stitched from silky-smooth, premium satin that creates zero friction against hair cuticles. Fitted with high-resilience inner elastic that maintains its stretch wash after wash without leaving crease marks.
-        {%- elsif product.type contains 'Hamper' or product.title contains 'Hamper' -%}
-          Elegantly arranged in our signature pastel gift hamper with satin ribbon closure, luxury protective tissue, and a personal gift note. Perfect for birthdays, bridesmaid favors, and festivals.
+        {%- if sc_is_bow_clip -%}
+          Crafted from ultra-luxurious, non-snagging shimmer satin fabric. Features a premium French barrette or alligator clip engineered to hold fine, medium, or thick hair comfortably without pulling strands.
+        {%- elsif sc_is_scrunchie -%}
+          Hand-stitched from silky-smooth, premium satin that glides over hair cuticles with zero friction. Fitted with a high-resilience inner elastic that keeps its hold wash after wash without leaving harsh crease marks.
+        {%- elsif sc_is_hamper -%}
+          Elegantly arranged in our signature pastel gift hamper with satin ribbon closure, luxury protective tissue, and gift-ready presentation for birthdays, bridesmaid favours, and celebrations.
+        {%- elsif sc_is_headband -%}
+          Wrapped in soft, cushioned satin over a flexible padded band that contours gently behind the ears for pressure-free all-day wear.
+        {%- elsif sc_is_jewel -%}
+          Hand-arranged lightweight botanical petals set on soft ribbon ties for delicate bridal, haldi, mehndi, and festive styling.
         {%- else -%}
           Carefully handcrafted in small batches using premium materials selected for elegance, gentle hair care, and long-lasting durability.
         {%- endif -%}
       </p>
       <ul class="sc-specs-list">
-        <li><strong>Finish:</strong> Lustrous soft sheen, silky hand-feel</li>
-        <li><strong>Hardware:</strong> Anti-tarnish, snag-free clasp</li>
-        <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- if sc_is_scrunchie -%}
+          <li><strong>Finish:</strong> Lustrous soft-sheen drape, friction-free seam</li>
+          <li><strong>Elastic Core:</strong> High-recovery, snag-free inner comfort band</li>
+          <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- elsif sc_is_hamper -%}
+          <li><strong>Packaging:</strong> Rigid pastel keepsake box with ribbon tie</li>
+          <li><strong>Assortment:</strong> Curated coordinated handmade accessories</li>
+          <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- elsif sc_is_headband -%}
+          <li><strong>Comfort Frame:</strong> Flexible pinch-free padded core</li>
+          <li><strong>Wrap Fabric:</strong> Smooth satin-touch outer finish</li>
+          <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- elsif sc_is_jewel -%}
+          <li><strong>Craft:</strong> Featherlight faux florals &amp; soft satin ribbon</li>
+          <li><strong>Comfort:</strong> Skin-safe backing built for hours of celebration</li>
+          <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- else -%}
+          <li><strong>Finish:</strong> Lustrous soft sheen, silky hand-feel</li>
+          <li><strong>Hardware:</strong> Anti-tarnish, snag-free clasp</li>
+          <li><strong>Origin:</strong> Handcrafted in India</li>
+        {%- endif -%}
       </ul>
     </div>
   </details>
 
   <!-- Accordion 2: Size & Styling Guide -->
-  <details class="sc-accordion-item">
+  <details class="sc-accordion-item" open>
     <summary class="sc-accordion-summary">
       <div class="sc-summary-title-wrap">
         <span class="sc-summary-icon">📏</span>
@@ -51,9 +95,19 @@
         Designed to complement everyday outfits, office formals, and festive occasions alike.
       </p>
       <ul class="sc-specs-list">
-        <li><strong>Half-Up Hairstyles:</strong> Clip over your crown for an instant effortless chic look.</li>
-        <li><strong>High Ponytails & Buns:</strong> Adds volume and elegance without slipping or needing bobby pins.</li>
-        <li><strong>Hair Types:</strong> Suitable for all hair textures (straight, wavy, curly, thick or fine).</li>
+        {%- if sc_is_scrunchie -%}
+          <li><strong>Effortless Ponytails &amp; Buns:</strong> Wrap 2–3 times for plush volume that stays put without slipping or tugging.</li>
+          <li><strong>Wristlet Ready:</strong> Comfortable stretch doubles cleanly as a pastel wrist accessory between hair ties.</li>
+          <li><strong>Hair Types:</strong> Works gently across straight, wavy, curly, thick, or fine textures.</li>
+        {%- elsif sc_is_hamper -%}
+          <li><strong>Ready to Gift:</strong> Arrives neatly arranged so no extra wrapping paper is required.</li>
+          <li><strong>Occasion Fit:</strong> Ideal for birthdays, return favours, bridesmaids, and self-care treats.</li>
+          <li><strong>Hair Types:</strong> Versatile accessories tailored for fine, medium, and thick hair.</li>
+        {%- else -%}
+          <li><strong>Half-Up Hairstyles:</strong> Style cleanly over your crown for an effortless chic finish.</li>
+          <li><strong>High Ponytails &amp; Buns:</strong> Adds instant volume and polish without slipping or extra pins.</li>
+          <li><strong>Hair Types:</strong> Suitable for straight, wavy, curly, thick, or fine textures.</li>
+        {%- endif -%}
       </ul>
     </div>
   </details>
@@ -98,7 +152,7 @@
         <strong>Dispatch Time:</strong> Orders are hand-packed and dispatched within 24 to 48 hours. Express delivery arrives within 3 to 5 business days.
       </p>
       <p>
-        <strong>7-Day Easy Replacement:</strong> In the rare event of transit damage or manufacturing defect, reach out to our team at <a href="mailto:scrunchcreate@gmail.com">scrunchcreate@gmail.com</a> for an immediate replacement.
+        <strong>7-Day Easy Replacement:</strong> In the rare event of transit damage or manufacturing defect, reach out to our team at <a href="mailto:admin@scrunchcreate.com">admin@scrunchcreate.com</a> for an immediate replacement.
       </p>
     </div>
   </details>

@@ -1,33 +1,45 @@
 {% comment %}
-  Renders a product media modal. Also see 'product-media-gallery'
-
-  Accepts:
-  - product: {Object} Product liquid object
-  - variant_images: {Array} Product images associated with a variant
-
-  Usage:
-  {% render 'product-media-modal' %}
+  Scrunch & Create - Single-Stage Lightbox Media Modal
+  Why: Displays the selected product image cleanly at full resolution inside a frosted
+  Liquid Glass lightbox dialog with Next/Prev controls and live counter instead of dumping
+  dozens of images vertically.
 {% endcomment %}
 
-<product-modal id="ProductModal-{{ section.id }}" class="product-media-modal media-modal">
+<product-modal id="ProductModal-{{ section.id }}" class="product-media-modal sc-pdp-lightbox media-modal">
   <div
-    class="product-media-modal__dialog color-{{ section.settings.color_scheme }} gradient"
+    class="product-media-modal__dialog sc-pdp-lightbox__dialog color-{{ section.settings.color_scheme }} gradient"
     role="dialog"
     aria-label="{{ 'products.modal.label' | t }}"
     aria-modal="true"
     tabindex="-1"
   >
-    <button
-      id="ModalClose-{{ section.id }}"
-      type="button"
-      class="product-media-modal__toggle"
-      aria-label="{{ 'accessibility.close' | t }}"
-    >
-      {{ 'icon-close.svg' | inline_asset_content }}
-    </button>
+    <div class="sc-pdp-lightbox__topbar">
+      <span class="sc-pdp-lightbox__counter" data-modal-counter>1 / {{ product.media.size }}</span>
+      <button
+        id="ModalClose-{{ section.id }}"
+        type="button"
+        class="product-media-modal__toggle sc-pdp-lightbox__close"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        {{ 'icon-close.svg' | inline_asset_content }}
+      </button>
+    </div>
+
+    {%- if product.media.size > 1 -%}
+      <button type="button" class="sc-pdp-lightbox__nav sc-pdp-lightbox__nav--prev" data-modal-prev aria-label="Previous photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="sc-pdp-lightbox__nav sc-pdp-lightbox__nav--next" data-modal-next aria-label="Next photo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    {%- endif -%}
 
     <div
-      class="product-media-modal__content color-{{ section.settings.color_scheme }} gradient"
+      class="product-media-modal__content sc-pdp-lightbox__stage color-{{ section.settings.color_scheme }} gradient"
       role="document"
       aria-label="{{ 'products.modal.label' | t }}"
       tabindex="0"
@@ -35,22 +47,14 @@
       {%- liquid
         if product.selected_or_first_available_variant.featured_media != null
           assign media = product.selected_or_first_available_variant.featured_media
-          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: section.settings.hide_variants
+          render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: false
         endif
       -%}
 
       {%- for media in product.media -%}
-        {%- liquid
-          if section.settings.hide_variants and variant_images contains media.src or variant_images contains media.id
-            assign variant_image = true
-          else
-            assign variant_image = false
-          endif
-
-          unless media.id == product.selected_or_first_available_variant.featured_media.id
-            render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: variant_image
-          endunless
-        -%}
+        {%- unless media.id == product.selected_or_first_available_variant.featured_media.id -%}
+          {%- render 'product-media', media: media, loop: section.settings.enable_video_looping, variant_image: false -%}
+        {%- endunless -%}
       {%- endfor -%}
     </div>
   </div>

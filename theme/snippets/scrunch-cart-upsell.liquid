@@ -1,128 +1,181 @@
 {% comment %}
-  Scrunch & Create - Cart Drawer 1-Click Upsell Widget
-  Why: Boosts Average Order Value (AOV) by offering quick-add affordable accessories to help shoppers reach the ₹499 Free Shipping threshold.
+  Scrunch & Create - Dynamic In-Cart Product Recommendations
+  Why: Drives AOV with real Shopify collection products across Scrunchies, Hair Clips,
+  and Hair Bows using live inventory, variant swatches/selectors, and 1-tap Ajax add-to-cart.
+  Accepts:
+  - cart: {Object} Shopify cart object
+  - scope: {String} 'drawer' | 'empty'
 {% endcomment %}
 
-{%- if cart != empty and cart.total_price < 49900 -%}
-  {%- assign free_shipping_threshold = 49900 -%}
-  {%- assign remaining_amount = free_shipping_threshold | minus: cart.total_price -%}
+{%- if settings.cart_recs_enable -%}
+  {%- liquid
+    assign col_scrunchies = settings.cart_recs_scrunchies_collection | default: collections['scrunchies']
+    assign col_clips = settings.cart_recs_clips_collection | default: collections['hair-clips']
+    assign col_bows = settings.cart_recs_bows_collection | default: collections['hair-bows']
 
-  <div class="sc-cart-upsell-wrapper">
-    <div class="sc-cart-upsell-header">
-      <span class="sc-upsell-sparkle">✦</span>
-      <span class="sc-upsell-title">Add an accessory to get <strong>FREE Shipping</strong>!</span>
-    </div>
+    assign gift_product_id = 0
+    if settings.cart_gift_milestone_enable and settings.cart_gift_milestone_product != blank
+      assign gift_product_id = settings.cart_gift_milestone_product.id | default: 0
+    endif
 
-    <div class="sc-cart-upsell-list">
-      <!-- Upsell Item 1: Classic Scrunchie (₹40) -->
-      <div class="sc-upsell-card" data-variant-id="68174701986111">
-        <img
-          src="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-scrunchie-classic-brown-1.webp?v=1795108418&width=120"
-          srcset="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-scrunchie-classic-brown-1.webp?v=1795108418&width=96 1x, https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-scrunchie-classic-brown-1.webp?v=1795108418&width=192 2x"
-          alt="Classic Scrunchie"
-          width="48"
-          height="48"
-          loading="lazy"
-          decoding="async"
-          class="sc-upsell-img"
-        >
-        <div class="sc-upsell-info">
-          <span class="sc-upsell-name">Classic Scrunchie</span>
-          <span class="sc-upsell-price">₹40</span>
+    assign cart_product_ids = ','
+    for item in cart.items
+      assign cart_product_ids = cart_product_ids | append: item.product_id | append: ','
+    endfor
+
+    assign has_scrunchies = false
+    assign has_clips = false
+    assign has_bows = false
+    assign total_rec_count = 0
+
+    if col_scrunchies != blank and col_scrunchies.products_count > 0
+      for p in col_scrunchies.products limit: 6
+        if p.available and p.id != gift_product_id and p.first_available_variant.price > 0
+          assign has_scrunchies = true
+          assign total_rec_count = total_rec_count | plus: 1
+          break
+        endif
+      endfor
+    endif
+
+    if col_clips != blank and col_clips.products_count > 0
+      for p in col_clips.products limit: 6
+        if p.available and p.id != gift_product_id and p.first_available_variant.price > 0
+          assign has_clips = true
+          assign total_rec_count = total_rec_count | plus: 1
+          break
+        endif
+      endfor
+    endif
+
+    if col_bows != blank and col_bows.products_count > 0
+      for p in col_bows.products limit: 6
+        if p.available and p.id != gift_product_id and p.first_available_variant.price > 0
+          assign has_bows = true
+          assign total_rec_count = total_rec_count | plus: 1
+          break
+        endif
+      endfor
+    endif
+
+    assign recs_heading = settings.cart_recs_heading | default: 'Complete Your Hair Routine'
+    assign ship_threshold = settings.cart_free_shipping_threshold | default: 0 | plus: 0 | times: 100
+    assign remaining_for_shipping = 0
+    if settings.cart_free_shipping_enable and ship_threshold > 0 and cart != empty and cart.total_price < ship_threshold
+      assign remaining_for_shipping = ship_threshold | minus: cart.total_price
+    endif
+  -%}
+
+  {%- if total_rec_count > 0 -%}
+    <section
+      class="sc-cart-recs sc-cart-recs--{{ scope | default: 'drawer' }}"
+      data-sc-cart-recs
+      aria-label="{{ recs_heading | escape }}"
+    >
+      <div class="sc-cart-recs__head">
+        <div class="sc-cart-recs__title-row">
+          <span class="sc-cart-recs__sparkle" aria-hidden="true">✦</span>
+          <h3 class="sc-cart-recs__heading">{{ recs_heading | escape }}</h3>
         </div>
-        <button type="button" class="sc-upsell-add-btn" onclick="scAddUpsellToCart(this, '68174701986111')">
-          <span>+ Add</span>
-        </button>
+        {%- if remaining_for_shipping > 0 -%}
+          <p class="sc-cart-recs__sub">
+            Add <strong>{% render 'scrunch-money', amount: remaining_for_shipping %}</strong> for {{ settings.cart_free_shipping_label | default: 'Free Shipping' | escape }}
+          </p>
+        {%- endif -%}
       </div>
 
-      <!-- Upsell Item 2: Printed Mini Hairbow (₹59) -->
-      <div class="sc-upsell-card" data-variant-id="68174705131839">
-        <img
-          src="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-printed-mini-1.webp?v=1795108432&width=120"
-          srcset="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-printed-mini-1.webp?v=1795108432&width=96 1x, https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-printed-mini-1.webp?v=1795108432&width=192 2x"
-          alt="Printed Mini Hairbow"
-          width="48"
-          height="48"
-          loading="lazy"
-          decoding="async"
-          class="sc-upsell-img"
-        >
-        <div class="sc-upsell-info">
-          <span class="sc-upsell-name">Printed Mini Hairbow</span>
-          <span class="sc-upsell-price">₹59</span>
-        </div>
-        <button type="button" class="sc-upsell-add-btn" onclick="scAddUpsellToCart(this, '68174705131839')">
-          <span>+ Add</span>
-        </button>
+      <div class="sc-cart-recs__tabs" role="tablist" aria-label="Recommendation categories">
+        <button type="button" class="sc-rec-tab is-active" data-rec-tab="all" role="tab" aria-selected="true">All</button>
+        {%- if has_scrunchies -%}
+          <button type="button" class="sc-rec-tab" data-rec-tab="scrunchies" role="tab" aria-selected="false">Scrunchies</button>
+        {%- endif -%}
+        {%- if has_clips -%}
+          <button type="button" class="sc-rec-tab" data-rec-tab="hair-clips" role="tab" aria-selected="false">Hair Clips</button>
+        {%- endif -%}
+        {%- if has_bows -%}
+          <button type="button" class="sc-rec-tab" data-rec-tab="hair-bows" role="tab" aria-selected="false">Hair Bows</button>
+        {%- endif -%}
       </div>
 
-      <!-- Upsell Item 3: Satin Hairbow (₹79) -->
-      <div class="sc-upsell-card" data-variant-id="68174696808767">
-        <img
-          src="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-satin-black-1.webp?v=1795108403&width=120"
-          srcset="https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-satin-black-1.webp?v=1795108403&width=96 1x, https://cdn.shopify.com/s/files/1/1008/5908/5119/files/sc-hairbow-satin-black-1.webp?v=1795108403&width=192 2x"
-          alt="Satin Hairbow"
-          width="48"
-          height="48"
-          loading="lazy"
-          decoding="async"
-          class="sc-upsell-img"
-        >
-        <div class="sc-upsell-info">
-          <span class="sc-upsell-name">Satin Hairbow</span>
-          <span class="sc-upsell-price">₹79</span>
-        </div>
-        <button type="button" class="sc-upsell-add-btn" onclick="scAddUpsellToCart(this, '68174696808767')">
-          <span>+ Add</span>
-        </button>
+      <div class="sc-cart-recs__track" data-sc-recs-track>
+        {%- assign seen_ids = ',' -%}
+
+        {%- comment -%} Pass 1: Interleave up to 4 available items across Scrunchies, Hair Clips & Hair Bows {%- endcomment -%}
+        {%- assign cat_idx_scrunchie = 0 -%}
+        {%- if col_scrunchies != blank -%}
+          {%- for prod in col_scrunchies.products limit: 10 -%}
+            {%- if cat_idx_scrunchie >= 4 -%}{%- break -%}{%- endif -%}
+            {%- assign pid_tok = ',' | append: prod.id | append: ',' -%}
+            {%- if prod.available and prod.id != gift_product_id and prod.first_available_variant.price > 0 -%}
+              {%- unless seen_ids contains pid_tok -%}
+                {%- assign seen_ids = seen_ids | append: prod.id | append: ',' -%}
+                {%- assign in_cart = false -%}
+                {%- if cart_product_ids contains pid_tok -%}{%- assign in_cart = true -%}{%- endif -%}
+                {%- assign slot_order = cat_idx_scrunchie | times: 3 | plus: 1 -%}
+                {%- if in_cart -%}{%- assign slot_order = slot_order | plus: 100 -%}{%- endif -%}
+                {%- assign cat_idx_scrunchie = cat_idx_scrunchie | plus: 1 -%}
+                {%- render 'scrunch-cart-rec-card',
+                  product: prod,
+                  category: 'scrunchies',
+                  category_label: 'Scrunchie',
+                  in_cart: in_cart,
+                  slot_order: slot_order
+                -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- assign cat_idx_clip = 0 -%}
+        {%- if col_clips != blank -%}
+          {%- for prod in col_clips.products limit: 10 -%}
+            {%- if cat_idx_clip >= 4 -%}{%- break -%}{%- endif -%}
+            {%- assign pid_tok = ',' | append: prod.id | append: ',' -%}
+            {%- if prod.available and prod.id != gift_product_id and prod.first_available_variant.price > 0 -%}
+              {%- unless seen_ids contains pid_tok -%}
+                {%- assign seen_ids = seen_ids | append: prod.id | append: ',' -%}
+                {%- assign in_cart = false -%}
+                {%- if cart_product_ids contains pid_tok -%}{%- assign in_cart = true -%}{%- endif -%}
+                {%- assign slot_order = cat_idx_clip | times: 3 | plus: 2 -%}
+                {%- if in_cart -%}{%- assign slot_order = slot_order | plus: 100 -%}{%- endif -%}
+                {%- assign cat_idx_clip = cat_idx_clip | plus: 1 -%}
+                {%- render 'scrunch-cart-rec-card',
+                  product: prod,
+                  category: 'hair-clips',
+                  category_label: 'Hair Clip',
+                  in_cart: in_cart,
+                  slot_order: slot_order
+                -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- assign cat_idx_bow = 0 -%}
+        {%- if col_bows != blank -%}
+          {%- for prod in col_bows.products limit: 10 -%}
+            {%- if cat_idx_bow >= 4 -%}{%- break -%}{%- endif -%}
+            {%- assign pid_tok = ',' | append: prod.id | append: ',' -%}
+            {%- if prod.available and prod.id != gift_product_id and prod.first_available_variant.price > 0 -%}
+              {%- unless seen_ids contains pid_tok -%}
+                {%- assign seen_ids = seen_ids | append: prod.id | append: ',' -%}
+                {%- assign in_cart = false -%}
+                {%- if cart_product_ids contains pid_tok -%}{%- assign in_cart = true -%}{%- endif -%}
+                {%- assign slot_order = cat_idx_bow | times: 3 | plus: 3 -%}
+                {%- if in_cart -%}{%- assign slot_order = slot_order | plus: 100 -%}{%- endif -%}
+                {%- assign cat_idx_bow = cat_idx_bow | plus: 1 -%}
+                {%- render 'scrunch-cart-rec-card',
+                  product: prod,
+                  category: 'hair-bows',
+                  category_label: 'Hair Bow',
+                  in_cart: in_cart,
+                  slot_order: slot_order
+                -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
       </div>
-    </div>
-  </div>
-
-  <script>
-    /**
-     * Adds an upsell accessory to the Shopify cart asynchronously and re-renders the cart drawer
-     * @danishansari-dev btnElement - The clicked button DOM element
-     * @danishansari-dev variantId - Target product variant ID
-     * @returns {Promise<void>}
-     */
-    async function scAddUpsellToCart(btn, variantId) {
-      if (!variantId || btn.disabled) return;
-      btn.disabled = true;
-      const originalText = btn.innerHTML;
-      btn.innerHTML = '<span>...</span>';
-
-      try {
-        const root = window.Shopify && window.Shopify.routes && window.Shopify.routes.root ? window.Shopify.routes.root : '/';
-        const response = await fetch(root + 'cart/add.js', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            items: [{ id: parseInt(variantId), quantity: 1 }],
-            sections: 'cart-drawer,cart-icon-bubble'
-          })
-        });
-
-        const data = await response.json();
-        const cartDrawer = document.querySelector('cart-drawer');
-        if (cartDrawer && typeof cartDrawer.renderContents === 'function') {
-          cartDrawer.renderContents(data);
-        } else {
-          // Fallback: Dispatch cart update event
-          if (typeof publish !== 'undefined' && typeof PUB_SUB_EVENTS !== 'undefined') {
-            publish(PUB_SUB_EVENTS.cartUpdate, { source: 'cart-drawer', cartData: data });
-          } else {
-            window.location.reload();
-          }
-        }
-      } catch (err) {
-        console.error('Failed to add upsell item:', err);
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-      }
-    }
-  </script>
+    </section>
+  {%- endif -%}
 {%- endif -%}

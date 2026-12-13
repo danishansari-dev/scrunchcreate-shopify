@@ -1,0 +1,312 @@
+{% comment %}
+  Scrunch & Create - Configurable Cart Milestones Tracker
+  Why: Dynamically renders Free Shipping, Gift, and Promotional milestones strictly
+  from Theme Settings (`settings_schema.json`) without hardcoded offers or thresholds.
+  Accepts:
+  - cart: {Object} Shopify cart object
+  - context: {String} 'drawer' | 'page'
+{% endcomment %}
+{%- liquid
+  assign ctx = context | default: 'drawer'
+
+  assign ship_threshold = settings.cart_free_shipping_threshold | default: 0 | plus: 0 | times: 100
+  assign ship_label = settings.cart_free_shipping_label | default: 'Free Shipping' | strip
+  assign ship_active = false
+  if settings.cart_free_shipping_enable and ship_threshold > 0 and ship_label != blank
+    assign ship_active = true
+  endif
+
+  assign gift_threshold = settings.cart_gift_milestone_threshold | default: 0 | plus: 0 | times: 100
+  assign gift_product = settings.cart_gift_milestone_product
+  assign gift_variant = nil
+  if gift_product != blank
+    assign gift_variant = gift_product.selected_or_first_available_variant
+  endif
+  assign gift_label = settings.cart_gift_milestone_title | strip
+  if gift_label == blank and gift_product != blank
+    assign gift_label = gift_product.title
+  endif
+  assign gift_active = false
+  if settings.cart_gift_milestone_enable and gift_threshold > 0 and gift_label != blank
+    assign gift_active = true
+  endif
+
+  assign promo_threshold = settings.cart_promo_milestone_threshold | default: 0 | plus: 0 | times: 100
+  assign promo_label = settings.cart_promo_milestone_title | strip
+  assign promo_code = settings.cart_promo_milestone_code | strip
+  assign promo_active = false
+  if settings.cart_promo_milestone_enable and promo_threshold > 0 and promo_label != blank
+    assign promo_active = true
+  endif
+
+  assign active_count = 0
+  if ship_active
+    assign active_count = active_count | plus: 1
+  endif
+  if gift_active
+    assign active_count = active_count | plus: 1
+  endif
+  if promo_active
+    assign active_count = active_count | plus: 1
+  endif
+-%}
+
+{%- if active_count > 0 -%}
+  {%- liquid
+    assign qualifying_total = 0
+    assign non_gift_count = 0
+    assign gift_in_cart = false
+    assign gift_line_index = 0
+    assign gift_line_key = ''
+
+    for item in cart.items
+      assign is_gift_line = false
+      if item.properties._sc_gift_milestone == 'true'
+        assign is_gift_line = true
+      elsif gift_variant != blank and item.variant_id == gift_variant.id and gift_variant.price == 0
+        assign is_gift_line = true
+      endif
+
+      if is_gift_line
+        assign gift_in_cart = true
+        assign gift_line_index = forloop.index
+        assign gift_line_key = item.key
+      else
+        assign non_gift_count = non_gift_count | plus: item.quantity
+        assign qualifying_total = qualifying_total | plus: item.final_line_price
+      endif
+    endfor
+
+    assign max_threshold = 0
+    if ship_active and ship_threshold > max_threshold
+      assign max_threshold = ship_threshold
+    endif
+    if gift_active and gift_threshold > max_threshold
+      assign max_threshold = gift_threshold
+    endif
+    if promo_active and promo_threshold > max_threshold
+      assign max_threshold = promo_threshold
+    endif
+
+    assign next_threshold = 0
+    assign next_label = ''
+    if ship_active and qualifying_total < ship_threshold
+      assign next_threshold = ship_threshold
+      assign next_label = ship_label
+    endif
+    if gift_active and qualifying_total < gift_threshold
+      if next_threshold == 0 or gift_threshold < next_threshold
+        assign next_threshold = gift_threshold
+        assign next_label = gift_label
+      endif
+    endif
+    if promo_active and qualifying_total < promo_threshold
+      if next_threshold == 0 or promo_threshold < next_threshold
+        assign next_threshold = promo_threshold
+        assign next_label = promo_label
+      endif
+    endif
+
+    assign progress_pct = 0
+    if max_threshold > 0
+      assign progress_pct = qualifying_total | times: 100 | divided_by: max_threshold | at_most: 100 | at_least: 0
+    endif
+
+    assign all_unlocked = false
+    if next_threshold == 0 and qualifying_total >= max_threshold and max_threshold > 0
+      assign all_unlocked = true
+    endif
+
+    assign ship_unlocked = false
+    if ship_active and qualifying_total >= ship_threshold
+      assign ship_unlocked = true
+    endif
+
+    assign gift_unlocked = false
+    if gift_active and qualifying_total >= gift_threshold
+      assign gift_unlocked = true
+    endif
+
+    assign promo_unlocked = false
+    if promo_active and qualifying_total >= promo_threshold
+      assign promo_unlocked = true
+    endif
+
+    assign ship_pct = 100
+    assign gift_pct = 100
+    assign promo_pct = 100
+    if max_threshold > 0
+      if ship_active
+        assign ship_pct = ship_threshold | times: 100 | divided_by: max_threshold | at_most: 96 | at_least: 10
+      endif
+      if gift_active
+        assign gift_pct = gift_threshold | times: 100 | divided_by: max_threshold | at_most: 96 | at_least: 10
+      endif
+      if promo_active
+        assign promo_pct = promo_threshold | times: 100 | divided_by: max_threshold | at_most: 96 | at_least: 10
+      endif
+    endif
+  -%}
+
+  <div
+    class="sc-cart-milestones sc-cart-milestones--{{ ctx }}{% if all_unlocked %} is-all-unlocked{% endif %}"
+    data-sc-milestones
+    data-qualifying-total="{{ qualifying_total }}"
+    data-non-gift-count="{{ non_gift_count }}"
+    data-max-threshold="{{ max_threshold }}"
+    data-gift-enabled="{{ gift_active }}"
+    data-gift-threshold="{{ gift_threshold }}"
+    data-gift-variant-id="{{ gift_variant.id | default: '' }}"
+    data-gift-available="{{ gift_variant.available | default: false }}"
+    data-gift-price="{{ gift_variant.price | default: -1 }}"
+    data-gift-auto-add="{{ settings.cart_gift_milestone_auto_add | default: false }}"
+    data-gift-unlocked="{{ gift_unlocked }}"
+    data-gift-in-cart="{{ gift_in_cart }}"
+    data-gift-line-index="{{ gift_line_index }}"
+    data-gift-line-key="{{ gift_line_key | escape }}"
+  >
+    <div class="sc-milestones-status{% if all_unlocked %} is-unlocked{% endif %}">
+      {%- if all_unlocked -%}
+        <span class="sc-milestones-icon" aria-hidden="true">🎉</span>
+        <span class="sc-milestones-copy">
+          {%- if active_count == 1 and ship_active -%}
+            You&rsquo;ve unlocked <strong>{{ ship_label | escape }}!</strong>
+          {%- else -%}
+            All bag rewards unlocked!
+          {%- endif -%}
+        </span>
+      {%- else -%}
+        {%- assign remaining_needed = next_threshold | minus: qualifying_total -%}
+        <span class="sc-milestones-icon" aria-hidden="true">
+          {%- if next_threshold == gift_threshold and gift_active -%}🎁{%- elsif next_threshold == promo_threshold and promo_active -%}✦{%- else -%}🚚{%- endif -%}
+        </span>
+        <span class="sc-milestones-copy">
+          Add <strong>{% render 'scrunch-money', amount: remaining_needed %}</strong> more to unlock <strong>{{ next_label | escape }}</strong>
+        </span>
+      {%- endif -%}
+      <span class="sc-milestones-pct" aria-hidden="true">{{ progress_pct }}%</span>
+    </div>
+
+    <div
+      class="sc-milestones-track"
+      role="progressbar"
+      aria-valuenow="{{ progress_pct }}"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label="Reward progress"
+    >
+      <div class="sc-milestones-fill{% if all_unlocked %} is-full{% endif %}" style="width: {{ progress_pct }}%;"></div>
+
+      {%- if active_count > 1 -%}
+        {%- if ship_active -%}
+          <span
+            class="sc-milestone-node{% if ship_unlocked %} is-reached{% endif %}"
+            style="left: {{ ship_pct }}%;"
+            title="{{ ship_label | escape }}"
+            aria-hidden="true"
+          ></span>
+        {%- endif -%}
+        {%- if gift_active -%}
+          <span
+            class="sc-milestone-node{% if gift_unlocked %} is-reached{% endif %}"
+            style="left: {{ gift_pct }}%;"
+            title="{{ gift_label | escape }}"
+            aria-hidden="true"
+          ></span>
+        {%- endif -%}
+        {%- if promo_active -%}
+          <span
+            class="sc-milestone-node{% if promo_unlocked %} is-reached{% endif %}"
+            style="left: {{ promo_pct }}%;"
+            title="{{ promo_label | escape }}"
+            aria-hidden="true"
+          ></span>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    {%- if active_count > 1 -%}
+      <div class="sc-milestones-chips">
+        {%- if ship_active -%}
+          <span class="sc-milestone-chip{% if ship_unlocked %} is-unlocked{% endif %}">
+            {%- if ship_unlocked -%}✓ {% endif -%}{{ ship_label | escape }} &middot; {% render 'scrunch-money', amount: ship_threshold %}
+          </span>
+        {%- endif -%}
+        {%- if gift_active -%}
+          <span class="sc-milestone-chip{% if gift_unlocked %} is-unlocked{% endif %}">
+            {%- if gift_unlocked -%}✓ {% endif -%}{{ gift_label | escape }} &middot; {% render 'scrunch-money', amount: gift_threshold %}
+          </span>
+        {%- endif -%}
+        {%- if promo_active -%}
+          <span class="sc-milestone-chip{% if promo_unlocked %} is-unlocked{% endif %}">
+            {%- if promo_unlocked -%}✓ {% endif -%}{{ promo_label | escape }} &middot; {% render 'scrunch-money', amount: promo_threshold %}
+          </span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if ctx == 'drawer' and gift_active and gift_product != blank -%}
+      <div class="sc-milestone-reward-card{% if gift_unlocked %} is-unlocked{% endif %}">
+        {%- if gift_product.featured_image != blank -%}
+          <img
+            src="{{ gift_product.featured_image | image_url: width: 96 }}"
+            alt="{{ gift_product.title | escape }}"
+            width="38"
+            height="38"
+            loading="lazy"
+            class="sc-milestone-reward-card__img"
+          >
+        {%- endif -%}
+        <div class="sc-milestone-reward-card__info">
+          <span class="sc-milestone-reward-card__title">{{ gift_label | escape }}</span>
+          <span class="sc-milestone-reward-card__sub">
+            {%- if gift_in_cart -%}
+              Free gift added to your bag
+            {%- elsif gift_unlocked -%}
+              {%- if gift_variant != blank and gift_variant.price == 0 -%}
+                Milestone unlocked — ready to claim
+              {%- else -%}
+                Unlocked above {% render 'scrunch-money', amount: gift_threshold %}
+              {%- endif -%}
+            {%- else -%}
+              Unlocks at {% render 'scrunch-money', amount: gift_threshold %}
+            {%- endif -%}
+          </span>
+        </div>
+        {%- if gift_in_cart -%}
+          <span class="sc-milestone-reward-pill is-done">Added ✓</span>
+        {%- elsif gift_unlocked and gift_variant != blank and gift_variant.available and gift_variant.price == 0 -%}
+          <button
+            type="button"
+            class="sc-milestone-reward-btn"
+            data-sc-claim-gift
+            data-variant-id="{{ gift_variant.id }}"
+          >
+            + Claim
+          </button>
+        {%- elsif gift_unlocked -%}
+          <span class="sc-milestone-reward-pill is-done">Unlocked ✓</span>
+        {%- else -%}
+          <span class="sc-milestone-reward-pill">Locked</span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if ctx == 'drawer' and promo_unlocked and promo_code != blank -%}
+      <div class="sc-milestone-promo-strip">
+        <span class="sc-milestone-promo-copy">
+          <strong>{{ promo_label | escape }}</strong> unlocked! Use code
+          <code class="sc-milestone-promo-code">{{ promo_code | escape }}</code>
+        </span>
+        <button
+          type="button"
+          class="sc-milestone-copy-btn"
+          data-sc-copy-code="{{ promo_code | escape }}"
+          aria-label="Copy discount code {{ promo_code | escape }}"
+        >
+          Copy
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

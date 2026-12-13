@@ -1,7 +1,7 @@
 {% comment %}
   Scrunch & Create - Liquid Glass Newsletter Pill & Footer Section
-  Why: Implements Sections 11 & 12 of the reference design ("Join the SnC Family" newsletter pill bar,
-  5-column frosted glass footer with brand mark, Shop/Help/About columns, social links, Google Play badge,
+  Why: Implements the newsletter pill bar ("Join the SnC Family") and balanced
+  4-column frosted glass footer (brand mark, Shop/Help/About columns, social links,
   Privacy Policy & Terms links, and bottom-right satin ribbon bow flourish).
 {% endcomment %}
 
@@ -115,9 +115,8 @@
           <h3 class="sc-glass-footer__col-title">Help</h3>
           <ul class="sc-glass-footer__links">
             <li><a href="/pages/track-order" class="sc-glass-footer__link">Track Order</a></li>
-            <li><a href="{% if shop.shipping_policy != blank %}{{ shop.shipping_policy.url }}{% else %}/pages/shipping-policy#shipping{% endif %}" class="sc-glass-footer__link">Shipping &amp; Delivery</a></li>
-            <li><a href="{% if shop.refund_policy != blank %}{{ shop.refund_policy.url }}{% else %}/pages/refund-policy#refund{% endif %}" class="sc-glass-footer__link">Returns &amp; Refunds</a></li>
-            <li><a href="/pages/policies" class="sc-glass-footer__link">FAQs</a></li>
+            <li><a href="{% if shop.shipping_policy != blank %}{{ shop.shipping_policy.url }}{% else %}/policies/shipping-policy{% endif %}" class="sc-glass-footer__link">Shipping &amp; Delivery</a></li>
+            <li><a href="{% if shop.refund_policy != blank %}{{ shop.refund_policy.url }}{% else %}/policies/refund-policy{% endif %}" class="sc-glass-footer__link">Returns &amp; Refunds</a></li>
             <li><a href="/pages/contact" class="sc-glass-footer__link">Contact Us</a></li>
           </ul>
         </div>
@@ -126,43 +125,24 @@
         <div>
           <h3 class="sc-glass-footer__col-title">About</h3>
           <ul class="sc-glass-footer__links">
-            <li><a href="/pages/policies#terms" class="sc-glass-footer__link">Our Story</a></li>
+            <li><a href="{% if shop.terms_of_service != blank %}{{ shop.terms_of_service.url }}{% else %}/policies/terms-of-service{% endif %}" class="sc-glass-footer__link">Terms &amp; Story</a></li>
             <li><a href="{{ routes.all_products_collection_url }}" class="sc-glass-footer__link">Handmade Process</a></li>
-            <li><a href="/blogs/news" class="sc-glass-footer__link">Blog</a></li>
+            {%- if blogs['news'] != blank and blogs['news'].articles_count > 0 -%}
+              <li><a href="/blogs/news" class="sc-glass-footer__link">Blog</a></li>
+            {%- else -%}
+              <li><a href="{{ routes.collections_url }}/flower-jewellery" class="sc-glass-footer__link">Flower Jewellery</a></li>
+            {%- endif -%}
             <li><a href="/pages/contact" class="sc-glass-footer__link">Wholesale Enquiry</a></li>
           </ul>
-        </div>
-
-        <!-- App Download Column -->
-        <div>
-          <h3 class="sc-glass-footer__col-title">Download Our App</h3>
-          <a
-            href="{{ section.settings.play_store_url | default: 'https://play.google.com/store' }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="sc-google-play-btn"
-            aria-label="Get it on Google Play"
-          >
-            <svg width="22" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M3.61 1.814L13.793 12 3.61 22.186a1.73 1.73 0 0 1-.46-1.193V3.007c0-.465.174-.883.46-1.193z"/>
-              <path fill="#34A853" d="M17.285 8.508L13.793 12l3.492 3.492 3.94-2.256c.744-.426.744-1.046 0-1.472l-3.94-2.256z"/>
-              <path fill="#FBBC05" d="M17.285 15.492L13.793 12 3.61 22.186c.35.377.934.456 1.564.095l12.111-6.789z"/>
-              <path fill="#EA4335" d="M3.61 1.814L13.793 12l3.492-3.492L5.174 1.719C4.544 1.358 3.96 1.437 3.61 1.814z"/>
-            </svg>
-            <span class="sc-google-play-btn__copy">
-              <span class="sc-google-play-btn__small">Get it on</span>
-              <span class="sc-google-play-btn__big">Google Play</span>
-            </span>
-          </a>
         </div>
       </div>
 
       <div class="sc-glass-footer__bottom">
         <span>&copy; {{ 'now' | date: '%Y' }} Scrunch &amp; Create. All Rights Reserved.</span>
         <div class="sc-glass-footer__legal">
-          <a href="{% if shop.privacy_policy != blank %}{{ shop.privacy_policy.url }}{% else %}/pages/privacy-policy#privacy{% endif %}">Privacy Policy</a>
+          <a href="{% if shop.privacy_policy != blank %}{{ shop.privacy_policy.url }}{% else %}/policies/privacy-policy{% endif %}">Privacy Policy</a>
           <span aria-hidden="true">|</span>
-          <a href="{% if shop.terms_of_service != blank %}{{ shop.terms_of_service.url }}{% else %}/pages/terms-and-conditions#terms{% endif %}">Terms &amp; Conditions</a>
+          <a href="{% if shop.terms_of_service != blank %}{{ shop.terms_of_service.url }}{% else %}/policies/terms-of-service{% endif %}">Terms &amp; Conditions</a>
         </div>
       </div>
 
@@ -210,11 +190,6 @@
       "id": "brand_bio",
       "label": "Brand Bio",
       "default": "Handmade hair accessories for every mood, style and occasion. ♡"
-    },
-    {
-      "type": "url",
-      "id": "play_store_url",
-      "label": "Google Play App URL"
     }
   ]
 }

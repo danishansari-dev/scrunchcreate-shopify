@@ -50,7 +50,14 @@
   endif
 
   if media.media_type == 'image'
-    assign image_class = 'image-magnify-' | append: section.settings.image_zoom
+    assign image_class = 'image-magnify-' | append: section.settings.image_zoom | append: ' sc-zoom-target'
+  endif
+
+  # Flag tall vertical story-ratio images so they fit cleanly without awkward clipping or height jumps
+  assign preview_ratio = media.preview_image.aspect_ratio | default: media.aspect_ratio | default: 1.0
+  assign is_tall_portrait = false
+  if preview_ratio < 0.78
+    assign is_tall_portrait = true
   endif
 -%}
 
@@ -59,8 +66,8 @@
 {%- endcapture -%}
 
 <div
-  class="product-media-container media-type-{{ media.media_type }} media-fit-{{ media_fit }} global-media-settings gradient{% if constrain_to_viewport %} constrain-height{% endif %}"
-  style="--ratio: {{ media.aspect_ratio | default: 1.0 }}; --preview-ratio: {{ media.preview_image.aspect_ratio | default: 1.0 }};"
+  class="product-media-container media-type-{{ media.media_type }} media-fit-{{ media_fit }} global-media-settings gradient{% if constrain_to_viewport %} constrain-height{% endif %}{% if is_tall_portrait %} sc-media--portrait{% endif %}"
+  style="--ratio: {{ media.aspect_ratio | default: 1.0 }}; --preview-ratio: {{ preview_ratio }};"
 >
   <modal-opener
     class="product__modal-opener product__modal-opener--{{ media.media_type }}"

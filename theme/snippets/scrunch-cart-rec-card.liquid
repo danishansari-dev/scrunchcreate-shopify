@@ -1,0 +1,120 @@
+{% comment %}
+  Scrunch & Create - Single Recommendation Card inside Cart Drawer
+  Why: Extracted helper for uniform rendering across Scrunchies, Hair Clips, and Hair Bows
+  with real variant pricing, variant selector for multi-option items, and 1-tap Add CTA.
+  Accepts:
+  - product: {Object} Shopify Product drop
+  - category: {String} 'scrunchies' | 'hair-clips' | 'hair-bows'
+  - category_label: {String} Readable badge label
+  - in_cart: {Boolean} Whether product already appears in cart
+  - slot_order: {Number} CSS flex order for balanced category interleaving
+{% endcomment %}
+{%- liquid
+  assign rec_variant = product.selected_or_first_available_variant
+  assign rec_image = rec_variant.featured_media.preview_image | default: product.featured_image
+  assign available_variants_count = 0
+  for v in product.variants
+    if v.available
+      assign available_variants_count = available_variants_count | plus: 1
+    endif
+  endfor
+-%}
+
+{%- if rec_variant != blank and rec_variant.available -%}
+  <article
+    class="sc-rec-card{% if in_cart %} is-in-bag{% endif %}"
+    style="order: {{ slot_order | default: 99 }};"
+    data-rec-card
+    data-rec-category="{{ category | escape }}"
+    data-in-cart="{{ in_cart | default: false }}"
+  >
+    <a href="{{ rec_variant.url | default: product.url }}" class="sc-rec-card__media" tabindex="-1" aria-hidden="true">
+      {%- if rec_image != blank -%}
+        <img
+          src="{{ rec_image | image_url: width: 220 }}"
+          srcset="{{ rec_image | image_url: width: 140 }} 1x, {{ rec_image | image_url: width: 280 }} 2x"
+          alt="{{ product.title | escape }}"
+          width="84"
+          height="84"
+          loading="lazy"
+          decoding="async"
+          class="sc-rec-card__img"
+          data-rec-img
+        >
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'sc-rec-card__img sc-rec-card__placeholder' }}
+      {%- endif -%}
+      <span class="sc-rec-card__tag">{{ category_label | escape }}</span>
+      {%- if in_cart -%}
+        <span class="sc-rec-card__inbag">In Bag</span>
+      {%- endif -%}
+    </a>
+
+    <div class="sc-rec-card__body">
+      <a href="{{ rec_variant.url | default: product.url }}" class="sc-rec-card__title">
+        {{ product.title | escape }}
+      </a>
+
+      <div class="sc-rec-card__price-row" data-rec-price-row>
+        <span class="sc-rec-card__price" data-rec-price>
+          {%- render 'scrunch-money', amount: rec_variant.price -%}
+        </span>
+        {%- if rec_variant.compare_at_price > rec_variant.price -%}
+          <s class="sc-rec-card__compare" data-rec-compare>
+            {%- render 'scrunch-money', amount: rec_variant.compare_at_price -%}
+          </s>
+        {%- else -%}
+          <s class="sc-rec-card__compare" data-rec-compare hidden></s>
+        {%- endif -%}
+      </div>
+
+      {%- if available_variants_count > 1 and product.has_only_default_variant == false -%}
+        <div class="sc-rec-card__variant-wrap">
+          <label for="CartRecVar-{{ product.id }}" class="visually-hidden">
+            Select {{ product.options.first | default: 'Option' | escape }} for {{ product.title | escape }}
+          </label>
+          <select
+            id="CartRecVar-{{ product.id }}"
+            class="sc-rec-variant-select"
+            data-rec-variant-select
+          >
+            {%- for v in product.variants -%}
+              {%- if v.available -%}
+                {%- assign v_img = '' -%}
+                {%- if v.featured_media.preview_image != blank -%}
+                  {%- assign v_img = v.featured_media.preview_image | image_url: width: 220 -%}
+                {%- elsif product.featured_image != blank -%}
+                  {%- assign v_img = product.featured_image | image_url: width: 220 -%}
+                {%- endif -%}
+                {%- capture v_price -%}{% render 'scrunch-money', amount: v.price %}{%- endcapture -%}
+                {%- capture v_compare -%}
+                  {%- if v.compare_at_price > v.price -%}{% render 'scrunch-money', amount: v.compare_at_price %}{%- endif -%}
+                {%- endcapture -%}
+                <option
+                  value="{{ v.id }}"
+                  {% if v.id == rec_variant.id %}selected{% endif %}
+                  data-variant-img="{{ v_img | escape }}"
+                  data-variant-price="{{ v_price | strip | escape }}"
+                  data-variant-compare="{{ v_compare | strip | escape }}"
+                >
+                  {{ v.title | escape }}
+                </option>
+              {%- endif -%}
+            {%- endfor -%}
+          </select>
+        </div>
+      {%- endif -%}
+
+      <button
+        type="button"
+        class="sc-rec-add-btn"
+        data-sc-rec-add
+        data-variant-id="{{ rec_variant.id }}"
+        aria-label="Add {{ product.title | escape }} to bag"
+      >
+        <span class="sc-rec-add-btn__label">+ Add</span>
+        <span class="sc-rec-add-btn__spinner" aria-hidden="true"></span>
+      </button>
+    </div>
+  </article>
+{%- endif -%}

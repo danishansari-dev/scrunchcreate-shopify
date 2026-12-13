@@ -34,7 +34,11 @@
           >
             <!-- Left Editorial Copy -->
             <div class="sc-hero-copy">
-              <h2 class="sc-hero-title-brand">{{ block.settings.brand_title | default: 'Scrunch & Create' | escape }}</h2>
+              {%- if forloop.first -%}
+                <h1 class="sc-hero-title-brand">{{ block.settings.brand_title | default: 'Scrunch & Create' | escape }}</h1>
+              {%- else -%}
+                <h2 class="sc-hero-title-brand">{{ block.settings.brand_title | default: 'Scrunch & Create' | escape }}</h2>
+              {%- endif -%}
               {%- liquid
                 assign raw_heading = block.settings.heading | default: 'Handmade Hair Accessories'
                 assign heading_words = raw_heading | split: ' '

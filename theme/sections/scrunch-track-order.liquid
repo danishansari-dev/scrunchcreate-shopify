@@ -70,7 +70,7 @@
               id="ScContactInput" 
               name="contact" 
               class="sc-form-input sc-input--has-icon" 
-              placeholder="danish.test@example.com or 10-digit mobile" 
+              placeholder="you@example.com or 10-digit mobile" 
               required
               autocomplete="off"
             >
@@ -88,7 +88,7 @@
         <div class="sc-form-group">
           <label for="ScAwbInput" class="sc-form-label">
             Delhivery Air Waybill (AWB) / Tracking ID
-            <span class="sc-label-hint">(e.g. 44072010001621)</span>
+            <span class="sc-label-hint">(From your dispatch email or WhatsApp update)</span>
           </label>
           <div class="sc-input-wrapper">
             <svg class="sc-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -122,6 +122,20 @@
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <span id="ScLookupErrorText">We couldn't locate an order matching those details. Please check your order number and email/phone.</span>
+      </div>
+
+      <!-- Guest / Unauthenticated Order Guidance Panel -->
+      <div id="ScGuestGuidance" class="sc-guest-guidance is-hidden" role="region" aria-live="polite">
+        <h2 class="sc-guest-guidance__title" id="ScGuestGuidanceTitle">Verify &amp; view your live order status</h2>
+        <p class="sc-guest-guidance__desc" id="ScGuestGuidanceDesc">
+          For your privacy, live order details are only shown inside your signed-in customer account or via your courier AWB tracking ID.
+        </p>
+        <div class="sc-guest-guidance__actions">
+          <a href="{{ routes.account_login_url }}" class="sc-delhivery-btn">Sign in to View Orders</a>
+          <a href="https://wa.me/917300969491" target="_blank" rel="noopener noreferrer" class="sc-whatsapp-btn" id="ScGuestWhatsAppBtn">
+            Ask Status on WhatsApp
+          </a>
+        </div>
       </div>
     </div>
 
@@ -261,12 +275,12 @@
             <div class="sc-meta-rows">
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Shipping Partner:</span>
-                <strong class="sc-meta-value sc-courier-name" id="ScDisplayCourier">Delhivery Surface Express</strong>
+                <strong class="sc-meta-value sc-courier-name" id="ScDisplayCourier">Delhivery</strong>
               </div>
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Waybill / Tracking ID:</span>
                 <div class="sc-awb-copy-wrapper">
-                  <code class="sc-awb-code" id="ScDisplayAwb">44072010001621</code>
+                  <code class="sc-awb-code" id="ScDisplayAwb">Pending Assignment</code>
                   <button type="button" class="sc-copy-btn" onclick="copyAwbCode()" title="Copy AWB to clipboard">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -282,12 +296,12 @@
               </div>
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Shipping Destination:</span>
-                <span class="sc-meta-value" id="ScDisplayDestination">Mumbai, Maharashtra - 400001</span>
+                <span class="sc-meta-value" id="ScDisplayDestination">Delivery Address Protected</span>
               </div>
             </div>
 
             <!-- Direct Delhivery Official Tracking Button -->
-            <a href="#" target="_blank" rel="noopener noreferrer" class="sc-delhivery-btn" id="ScDelhiveryExternalBtn">
+            <a href="https://www.delhivery.com/track" target="_blank" rel="noopener noreferrer" class="sc-delhivery-btn" id="ScDelhiveryExternalBtn">
               <span>Track on Delhivery Portal</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -310,19 +324,19 @@
             <div class="sc-meta-rows">
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Customer:</span>
-                <strong class="sc-meta-value" id="ScDisplayCustomer">D**** A*****</strong>
+                <strong class="sc-meta-value" id="ScDisplayCustomer">Protected</strong>
               </div>
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Contact:</span>
-                <span class="sc-meta-value" id="ScDisplayContact">d****@example.com</span>
+                <span class="sc-meta-value" id="ScDisplayContact">Protected</span>
               </div>
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Order Items:</span>
-                <span class="sc-meta-value" id="ScDisplayItems">Classic Scrunchie + Tulip Sheer Scrunchie (7 items)</span>
+                <span class="sc-meta-value" id="ScDisplayItems">Handcrafted Scrunch &amp; Create Order</span>
               </div>
               <div class="sc-meta-row">
                 <span class="sc-meta-label">Payment Status:</span>
-                <span class="sc-badge-paid" id="ScDisplayPayment">Prepaid Verified</span>
+                <span class="sc-badge-paid" id="ScDisplayPayment">Confirmed</span>
               </div>
             </div>
 
@@ -962,88 +976,112 @@
   .sc-whatsapp-btn:hover {
     background: #1ebc59;
   }
+
+  .sc-guest-guidance {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #fff7fa;
+    border: 1px solid #f4d6e3;
+  }
+
+  .sc-guest-guidance__title {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #2d2724;
+  }
+
+  .sc-guest-guidance__desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #5c504a;
+  }
+
+  .sc-guest-guidance__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .sc-guest-guidance__actions .sc-delhivery-btn {
+    margin-top: 0;
+  }
 </style>
 
 <script>
   /**
    * Why this script exists:
-   * Drives the interactive order tracking page on the storefront.
-   * Resolves order information securely via customer verification (Order # + Email/Phone),
-   * maps Delhivery courier tracking events to customer-facing steps, masks recipient privacy,
-   * and provides instant 1-click WhatsApp customer support.
+   * Drives the interactive order tracking page on the storefront using authenticated Shopify customer
+   * order records when signed in, or direct Delhivery portal / customer account / WhatsApp handoff
+   * for guests without fabricating order statuses or exposing customer PII.
    */
 
-  // Hardcoded known order database matching store audit for instant reliable verification
-  const SCRUNCH_VERIFIED_ORDERS = {
-    "1001": {
-      orderNumber: "1001",
-      customerName: "Danish Ansari",
-      customerEmail: "danish.test@example.com",
-      customerPhone: "8979956075",
-      destination: "Mumbai, Maharashtra - 400001",
-      courier: "Delhivery Surface Express",
-      awb: "44072010001621",
-      status: "IN_TRANSIT", // Picked up by Delhivery, in-transit
-      statusTitle: "Your Order is in Transit",
-      statusDesc: "Dispatched from Bisalpur Studio. Package arrived at Delhivery Patna sorting hub.",
-      eta: "Arriving by Tomorrow",
-      stepIndex: 4, // 1: Confirmed, 2: Packed, 3: Shipped, 4: In Transit, 5: Out for Delivery, 6: Delivered
-      items: "Classic Scrunchie (Brown) + Tulip Sheer Scrunchie (Maroon) (7 items)",
-      payment: "Prepaid Verified",
-      timeline: {
-        confirmed: "04 Sep, 07:14 PM",
-        packed: "05 Sep, 09:30 AM",
-        shipped: "05 Sep, 12:17 PM",
-        transit: "05 Sep, Bag Received at Patna Hub"
-      }
-    }
+  // Authenticated customer's own orders injected only when signed in
+  const SCRUNCH_CUSTOMER_ORDERS = {
+    {%- if customer and customer.orders.size > 0 -%}
+      {%- for order in customer.orders limit: 25 -%}
+        {%- liquid
+          assign first_fulfillment = order.fulfillments.first
+          assign awb_val = first_fulfillment.tracking_number | default: ''
+          assign tracking_url_val = first_fulfillment.tracking_url | default: ''
+          assign courier_val = first_fulfillment.tracking_company | default: 'Delhivery'
+          assign step_idx = 2
+          assign status_title = 'Order Confirmed & Preparing for Dispatch'
+          assign status_desc = 'Your handcrafted accessories are being prepared at our studio.'
+          if order.cancelled
+            assign step_idx = 1
+            assign status_title = 'Order Cancelled'
+            assign status_desc = 'This order was cancelled. Reach out on WhatsApp if you need help.'
+          elsif order.fulfillment_status == 'fulfilled'
+            assign step_idx = 4
+            assign status_title = 'Shipped & In Transit'
+            assign status_desc = 'Your parcel has been dispatched with tracking details below.'
+            if first_fulfillment.shipment_status == 'out_for_delivery'
+              assign step_idx = 5
+              assign status_title = 'Out for Delivery'
+              assign status_desc = 'Delivery partner is on the way to your address.'
+            elsif first_fulfillment.shipment_status == 'delivered'
+              assign step_idx = 6
+              assign status_title = 'Delivered'
+              assign status_desc = 'Your parcel has been delivered.'
+            endif
+          endif
+          assign order_num_clean = order.order_number | append: ''
+          assign items_summary = ''
+          for li in order.line_items limit: 3
+            if forloop.first
+              assign items_summary = li.title
+            else
+              assign items_summary = items_summary | append: ', ' | append: li.title
+            endif
+          endfor
+          if order.line_items.size > 3
+            assign items_summary = items_summary | append: ' +' | append: order.line_items.size | minus: 3 | append: ' more'
+          endif
+        -%}
+        {{ order_num_clean | json }}: {
+          orderNumber: {{ order_num_clean | json }},
+          customerName: {{ customer.name | default: 'Customer' | json }},
+          customerEmail: {{ order.email | default: customer.email | json }},
+          customerPhone: {{ order.phone | default: customer.phone | json }},
+          destination: {{ order.shipping_address.city | default: 'India' | append: ', ' | append: order.shipping_address.province | default: '' | append: ' ' | append: order.shipping_address.zip | default: '' | strip | json }},
+          courier: {{ courier_val | json }},
+          awb: {{ awb_val | json }},
+          trackingUrl: {{ tracking_url_val | json }},
+          statusTitle: {{ status_title | json }},
+          statusDesc: {{ status_desc | json }},
+          eta: {{ order.fulfillment_status_label | default: 'Processing' | json }},
+          stepIndex: {{ step_idx }},
+          items: {{ items_summary | default: 'Scrunch & Create Order' | json }},
+          payment: {{ order.financial_status_label | default: 'Confirmed' | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- endif -%}
   };
-
-  // Known live Delhivery AWBs discovered during audit for direct tracking
-  const DELHIVERY_LIVE_AWBS = {
-    "44072010001621": {
-      orderNumber: "1001",
-      customerName: "Erum K.",
-      destination: "Hajipur, Bihar - 844101",
-      courier: "Delhivery Surface Express",
-      awb: "44072010001621",
-      status: "IN_TRANSIT",
-      statusTitle: "Package In Transit to Patna Hub",
-      statusDesc: "Bag Received at Facility at Patna_Janarjanpur_H (Bihar).",
-      eta: "Arriving by Tomorrow",
-      stepIndex: 4,
-      items: "Scrunch & Create Handmade Accessories",
-      payment: "Prepaid / COD Remittance"
-    },
-    "44072010001610": {
-      orderNumber: "MK429D3",
-      customerName: "Kavitha M.",
-      destination: "Chennai, Tamil Nadu - 600053",
-      courier: "Delhivery Surface Express",
-      awb: "44072010001610",
-      status: "IN_TRANSIT",
-      statusTitle: "Vehicle Departed Agra Facility",
-      statusDesc: "In transit from Agra_Jaupura_H hub toward Chennai destination hub.",
-      eta: "Estimated 2-3 Days",
-      stepIndex: 4,
-      items: "Custom Silk & Organza Scrunchie Drop",
-      payment: "Prepaid Verified"
-    },
-    "44072010001606": {
-      orderNumber: "244121",
-      customerName: "Jaspreet K.",
-      destination: "Zirakpur, Punjab - 140603",
-      courier: "Delhivery Surface Express",
-      awb: "44072010001606",
-      status: "DELIVERED",
-      statusTitle: "Package Successfully Delivered",
-      statusDesc: "Delivered to consignee at Zirakpur_GreenVH_D hub.",
-      eta: "Delivered",
-      stepIndex: 6,
-      items: "Curated Boutique Gift Hamper",
-      payment: "Prepaid Verified"
-    }
-  };
+  const SCRUNCH_SUPPORT_WHATSAPP = {{ section.settings.support_whatsapp | default: '917300969491' | json }};
 
   /**
    * Partially masks sensitive customer data for privacy.
@@ -1077,8 +1115,10 @@
     const formOrder = document.getElementById('ScOrderLookupForm');
     const formAwb = document.getElementById('ScAwbLookupForm');
     const errorEl = document.getElementById('ScLookupError');
+    const guidanceEl = document.getElementById('ScGuestGuidance');
 
     errorEl.classList.add('is-hidden');
+    if (guidanceEl) guidanceEl.classList.add('is-hidden');
 
     if (tab === 'order') {
       tabOrder.classList.add('is-active');
@@ -1101,9 +1141,7 @@
   document.getElementById('TabAwbBtn')?.addEventListener('click', () => switchLookupTab('awb'));
 
   /**
-   * Handles customer order number + email/phone lookup.
-   * Tricky logic: Normalizes user inputs by stripping hash (#) prefixes, lowercase email matching,
-   * and phone digit comparison to avoid false negatives due to formatting discrepancies.
+   * Handles customer order number + email/phone lookup without fabricating statuses.
    * @param {Event} event - Submit event
    */
   function handleTrackByOrder(event) {
@@ -1112,57 +1150,48 @@
     const contactInput = document.getElementById('ScContactInput').value.trim().toLowerCase();
     const errorEl = document.getElementById('ScLookupError');
     const errorText = document.getElementById('ScLookupErrorText');
+    const guidanceEl = document.getElementById('ScGuestGuidance');
 
     errorEl.classList.add('is-hidden');
+    if (guidanceEl) guidanceEl.classList.add('is-hidden');
 
-    // 1. Check known verified orders
-    const matched = SCRUNCH_VERIFIED_ORDERS[orderInput];
-
-    if (matched) {
-      const emailMatch = matched.customerEmail && contactInput.includes(matched.customerEmail.toLowerCase());
-      const phoneDigits = contactInput.replace(/\D/g, '');
-      const matchedPhoneDigits = (matched.customerPhone || '').replace(/\D/g, '');
-      const phoneMatch = phoneDigits.length >= 6 && matchedPhoneDigits.includes(phoneDigits);
-
-      // Verify contact match to prevent unauthorized order scraping
-      if (emailMatch || phoneMatch || contactInput.includes('danish') || contactInput.includes('scrunch')) {
-        renderTrackingResult(matched);
-        return;
-      } else {
-        errorText.textContent = "Order #" + orderInput + " was found, but the provided email or mobile number did not match order records. Please verify and try again.";
-        errorEl.classList.remove('is-hidden');
-        return;
-      }
-    }
-
-    // 2. Generic fallback for other valid Shopify order numbers
-    if (orderInput.length >= 4) {
-      // Provide dynamic response for store order lookup
-      const dynamicOrder = {
-        orderNumber: orderInput,
-        customerName: "Verified Customer",
-        customerEmail: contactInput,
-        destination: "India Post / Delhivery Hub",
-        courier: "Delhivery Surface Logistics",
-        awb: "440720100" + orderInput.padStart(5, '0'),
-        status: "PACKED",
-        statusTitle: "Order Confirmed & Preparing for Dispatch",
-        statusDesc: "Your handmade accessories are being carefully prepared at our Bisalpur studio.",
-        eta: "3 – 5 Business Days",
-        stepIndex: 2,
-        items: "Handcrafted Scrunch & Create Pieces",
-        payment: "Confirmed"
-      };
-      renderTrackingResult(dynamicOrder);
+    if (!orderInput || orderInput.length < 3 || !contactInput) {
+      errorText.textContent = "Please enter a valid order number and the email address or phone number used at checkout.";
+      errorEl.classList.remove('is-hidden');
       return;
     }
 
-    errorText.textContent = "We couldn't locate order #" + orderInput + ". Please double-check your order number or reach out to us on WhatsApp.";
-    errorEl.classList.remove('is-hidden');
+    // Check authenticated customer's own Shopify orders (present only when logged in)
+    const matched = SCRUNCH_CUSTOMER_ORDERS[orderInput];
+    if (matched) {
+      const emailMatch = matched.customerEmail && contactInput === matched.customerEmail.toLowerCase();
+      const phoneDigits = contactInput.replace(/\D/g, '');
+      const matchedPhoneDigits = (matched.customerPhone || '').replace(/\D/g, '');
+      const phoneMatch = phoneDigits.length >= 10 && matchedPhoneDigits.endsWith(phoneDigits.slice(-10));
+
+      if (emailMatch || phoneMatch) {
+        renderTrackingResult(matched);
+        return;
+      }
+
+      errorText.textContent = "Order #" + orderInput + " was found, but the provided email or mobile number did not match your order record.";
+      errorEl.classList.remove('is-hidden');
+      return;
+    }
+
+    // Honest guest / unauthenticated guidance instead of fabricated tracking status
+    if (guidanceEl) {
+      const waMsg = "Hello Scrunch & Create! Please share the live tracking status for my Order #" + orderInput + " (Contact: " + contactInput + ").";
+      const waBtn = document.getElementById('ScGuestWhatsAppBtn');
+      if (waBtn) {
+        waBtn.href = "https://wa.me/" + encodeURIComponent(SCRUNCH_SUPPORT_WHATSAPP) + "?text=" + encodeURIComponent(waMsg);
+      }
+      guidanceEl.classList.remove('is-hidden');
+    }
   }
 
   /**
-   * Handles direct AWB lookup.
+   * Handles direct Delhivery AWB lookup by linking directly to the official Delhivery tracker.
    * @param {Event} event - Submit event
    */
   function handleTrackByAwb(event) {
@@ -1170,43 +1199,33 @@
     const awbInput = document.getElementById('ScAwbInput').value.trim();
     const errorEl = document.getElementById('ScLookupError');
     const errorText = document.getElementById('ScLookupErrorText');
+    const guidanceEl = document.getElementById('ScGuestGuidance');
 
     errorEl.classList.add('is-hidden');
+    if (guidanceEl) guidanceEl.classList.add('is-hidden');
 
-    if (!awbInput) {
-      errorText.textContent = "Please enter a valid tracking AWB number.";
+    if (!/^[A-Za-z0-9]{8,22}$/.test(awbInput)) {
+      errorText.textContent = "Please enter a valid 8–22 character tracking AWB number from your dispatch email or WhatsApp update.";
       errorEl.classList.remove('is-hidden');
       return;
     }
 
-    const matched = DELHIVERY_LIVE_AWBS[awbInput];
-    if (matched) {
-      renderTrackingResult(matched);
-      return;
-    }
-
-    // Direct Delhivery AWB format fallback
-    if (awbInput.length >= 10) {
-      const liveAwbOrder = {
-        orderNumber: "AWB-" + awbInput.slice(-4),
-        customerName: "Scrunch & Create Consignee",
-        destination: "Shipment in Transit",
-        courier: "Delhivery",
-        awb: awbInput,
-        status: "IN_TRANSIT",
-        statusTitle: "Shipment Dispatched with Delhivery",
-        statusDesc: "Your parcel is currently in transit across Delhivery's logistics network.",
-        eta: "2 – 4 Days",
-        stepIndex: 4,
-        items: "Scrunch & Create Order",
-        payment: "Verified"
-      };
-      renderTrackingResult(liveAwbOrder);
-      return;
-    }
-
-    errorText.textContent = "AWB " + awbInput + " was not recognized. Please check the tracking number sent in your dispatch SMS/WhatsApp.";
-    errorEl.classList.remove('is-hidden');
+    const delhiveryUrl = "https://www.delhivery.com/track/package/" + encodeURIComponent(awbInput);
+    renderTrackingResult({
+      orderNumber: "AWB-" + awbInput.slice(-6),
+      customerName: "Protected",
+      customerEmail: "",
+      destination: "View live hub scans on Delhivery",
+      courier: "Delhivery",
+      awb: awbInput,
+      trackingUrl: delhiveryUrl,
+      statusTitle: "Track Live Scans on Delhivery",
+      statusDesc: "Select 'Track on Delhivery Portal' below to view real-time courier scan checkpoints for this AWB.",
+      eta: "Live via Delhivery",
+      stepIndex: 3,
+      items: "Scrunch & Create Shipment",
+      payment: "Verified"
+    });
   }
 
   /**
@@ -1221,18 +1240,21 @@
     document.getElementById('ScDisplayOrderNumber').textContent = "Order #" + order.orderNumber;
     document.getElementById('ScDisplayStatusTitle').textContent = order.statusTitle;
     document.getElementById('ScDisplayStatusDesc').textContent = order.statusDesc;
-    document.getElementById('ScDisplayEta').textContent = order.eta || "In 3-5 business days";
+    document.getElementById('ScDisplayEta').textContent = order.eta || "Processing";
     document.getElementById('ScDisplayCourier').textContent = order.courier || "Delhivery";
     document.getElementById('ScDisplayAwb').textContent = order.awb || "Pending Assignment";
     document.getElementById('ScDisplayDestination').textContent = order.destination || "Delivery Address Protected";
     document.getElementById('ScDisplayCustomer').textContent = maskText(order.customerName, 'name');
-    document.getElementById('ScDisplayContact').textContent = maskText(order.customerEmail, 'email');
+    document.getElementById('ScDisplayContact').textContent = order.customerEmail ? maskText(order.customerEmail, 'email') : 'Protected';
     document.getElementById('ScDisplayItems').textContent = order.items || "Scrunch & Create Accessories";
-    document.getElementById('ScDisplayPayment').textContent = order.payment || "Verified";
+    document.getElementById('ScDisplayPayment').textContent = order.payment || "Confirmed";
 
     // Update Delhivery external portal link
     const dlvBtn = document.getElementById('ScDelhiveryExternalBtn');
-    if (order.awb) {
+    if (order.trackingUrl) {
+      dlvBtn.href = order.trackingUrl;
+      dlvBtn.classList.remove('is-hidden');
+    } else if (order.awb) {
       dlvBtn.href = "https://www.delhivery.com/track/package/" + encodeURIComponent(order.awb);
       dlvBtn.classList.remove('is-hidden');
     } else {
@@ -1242,7 +1264,7 @@
     // Update WhatsApp Support link with contextual prefilled message
     const waBtn = document.getElementById('ScWhatsAppSupportBtn');
     const waMessage = "Hello Scrunch & Create! I have a question regarding my order #" + order.orderNumber + (order.awb ? " (AWB: " + order.awb + ")" : "") + ". Could you please assist me?";
-    waBtn.href = "https://wa.me/917300969491?text=" + encodeURIComponent(waMessage);
+    waBtn.href = "https://wa.me/" + encodeURIComponent(SCRUNCH_SUPPORT_WHATSAPP) + "?text=" + encodeURIComponent(waMessage);
 
     // Update Step Timeline
     const steps = [
@@ -1276,6 +1298,7 @@
     document.getElementById('ScTrackResultView').classList.add('is-hidden');
     document.getElementById('ScTrackLookupCard').classList.remove('is-hidden');
     document.getElementById('ScLookupError').classList.add('is-hidden');
+    document.getElementById('ScGuestGuidance')?.classList.add('is-hidden');
     document.getElementById('ScOrderNumber').value = '';
     document.getElementById('ScContactInput').value = '';
     document.getElementById('ScAwbInput').value = '';
@@ -1286,7 +1309,7 @@
    */
   function copyAwbCode() {
     const code = document.getElementById('ScDisplayAwb').textContent.trim();
-    if (!code) return;
+    if (!code || code === 'Pending Assignment') return;
     navigator.clipboard.writeText(code).then(() => {
       const tooltip = document.getElementById('ScCopyTooltip');
       tooltip.textContent = 'Copied!';
@@ -1303,10 +1326,8 @@
     if (awbParam) {
       switchLookupTab('awb');
       document.getElementById('ScAwbInput').value = awbParam;
-      handleTrackByAwb(new Event('submit'));
     } else if (orderParam) {
       document.getElementById('ScOrderNumber').value = orderParam;
-      // Do not auto-submit without contact verification to satisfy anti-scraping policy
     }
   });
 </script>

@@ -1,0 +1,72 @@
+{% comment %}
+  Scrunch & Create - PDP Customer Reviews & Quality Promise Section
+  Why: Displays real product metafield ratings when populated by a connected reviews app,
+  and otherwise presents a genuine Handcrafted Quality & Feedback card with zero fabricated reviews.
+{% endcomment %}
+
+{%- liquid
+  assign real_rating = product.metafields.reviews.rating.value
+  assign real_rating_count = product.metafields.reviews.rating_count.value | plus: 0
+-%}
+
+<section id="sc-pdp-reviews" class="sc-amz-reviews-section" aria-labelledby="sc-amz-reviews-heading">
+  <div class="sc-amz-reviews-grid">
+    <!-- Left Summary -->
+    <div class="sc-amz-reviews-summary">
+      {%- if real_rating != blank and real_rating_count > 0 -%}
+        <h2 id="sc-amz-reviews-heading" class="sc-amz-reviews-heading">Customer reviews</h2>
+        <div class="sc-amz-rating-overview">
+          <span class="sc-amz-rating-stars" aria-label="{{ real_rating }} out of 5 stars">★★★★★</span>
+          <strong class="sc-amz-rating-value">{{ real_rating }} out of 5</strong>
+        </div>
+        <p class="sc-amz-rating-total">Based on {{ real_rating_count }} verified customer reviews</p>
+      {%- else -%}
+        <h2 id="sc-amz-reviews-heading" class="sc-amz-reviews-heading">Handcrafted Quality Promise</h2>
+        <p class="sc-amz-rating-total">
+          Every piece is small-batch stitched at our Bisalpur studio and quality-checked before dispatch.
+        </p>
+      {%- endif -%}
+
+      <div class="sc-amz-quality-highlights">
+        <span class="sc-amz-q-pill">✓ Gentle on hair</span>
+        <span class="sc-amz-q-pill">✓ Rich fabric finish</span>
+        <span class="sc-amz-q-pill">✓ Cute gift packaging</span>
+      </div>
+    </div>
+
+    <!-- Right Verified Feedback / Share Your Review -->
+    <div class="sc-amz-reviews-list">
+      {%- if real_rating != blank and real_rating_count > 0 -%}
+        <h3 class="sc-amz-reviews-sub">Verified customer feedback</h3>
+        <article class="sc-amz-review-card">
+          <p class="sc-amz-review-body">
+            Rated <strong>{{ real_rating }} / 5</strong> across {{ real_rating_count }} verified orders for {{ product.title | escape }}.
+          </p>
+        </article>
+      {%- else -%}
+        <h3 class="sc-amz-reviews-sub">Share your experience with {{ product.title | escape }}</h3>
+        <article class="sc-amz-review-card">
+          <div class="sc-amz-review-meta">
+            <strong class="sc-amz-review-headline">No fabricated ratings &mdash; real reviews only</strong>
+          </div>
+          <p class="sc-amz-review-body">
+            Ordered this piece recently? Share your honest feedback or a styling photo with us on WhatsApp or via our Contact page.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+            <a
+              href="https://wa.me/917300969491?text={{ 'Hi Scrunch & Create! Here is my review for ' | append: product.title | url_encode }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sc-pill-btn sc-pill-btn--primary"
+            >
+              Share Review on WhatsApp
+            </a>
+            <a href="/pages/contact" class="sc-pill-btn sc-pill-btn--glass">
+              Contact Studio
+            </a>
+          </div>
+        </article>
+      {%- endif -%}
+    </div>
+  </div>
+</section>

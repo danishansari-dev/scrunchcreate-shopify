@@ -70,32 +70,74 @@
               assign quantity_rule_soldout = true
             endif
           -%}
-          <button
-            id="ProductSubmitButton-{{ section_id }}"
-            type="submit"
-            name="add"
-            class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
-            {% if product.selected_or_first_available_variant.available == false
-              or quantity_rule_soldout
-              or product.selected_or_first_available_variant == null
-            %}
-              disabled
-            {% endif %}
-          >
-            <span>
-              {%- if product.selected_or_first_available_variant == null -%}
-                {{ 'products.product.unavailable' | t }}
-              {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
-                {{ 'products.product.sold_out' | t }}
-              {%- else -%}
-                {{ 'products.product.add_to_cart' | t }}
-              {%- endif -%}
-            </span>
-            {%- render 'loading-spinner' -%}
-          </button>
+          {%- liquid
+            assign pdp_var = product.selected_or_first_available_variant
+            assign pdp_price_str = pdp_var.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+            unless pdp_price_str contains '₹'
+              assign pdp_price_str = '₹' | append: pdp_price_str
+            endunless
+            assign pdp_img = pdp_var.featured_media | default: product.featured_media
+            assign pdp_img_url = ''
+            if pdp_img != blank
+              assign pdp_img_url = pdp_img | image_url: width: 500
+            endif
+          -%}
+          <div class="sc-pdp-cta-row{% if is_pdp_buybox %} sc-pdp-cta-row--stacked{% endif %}">
+            <button
+              id="ProductSubmitButton-{{ section_id }}"
+              type="submit"
+              name="add"
+              class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+              {% if product.selected_or_first_available_variant.available == false
+                or quantity_rule_soldout
+                or product.selected_or_first_available_variant == null
+              %}
+                disabled
+              {% endif %}
+            >
+              <span>
+                {%- if product.selected_or_first_available_variant == null -%}
+                  {{ 'products.product.unavailable' | t }}
+                {%- elsif product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
+                  {{ 'products.product.sold_out' | t }}
+                {%- else -%}
+                  {{ 'products.product.add_to_cart' | t }}
+                {%- endif -%}
+              </span>
+              {%- render 'loading-spinner' -%}
+            </button>
+
+            {%- unless is_pdp_buybox -%}
+              <button
+                type="button"
+                class="sc-wishlist-btn sc-pdp-wishlist-btn"
+                aria-label="Save {{ product.title | escape }} to wishlist"
+                aria-pressed="false"
+                data-product-id="{{ product.id }}"
+                data-product-handle="{{ product.handle | escape }}"
+                data-product-title="{{ product.title | escape }}"
+                data-product-price="{{ pdp_price_str | escape }}"
+                data-product-image="{{ pdp_img_url | escape }}"
+                data-product-url="{{ product.url | escape }}"
+                data-variant-id="{{ pdp_var.id }}"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            {%- endunless -%}
+          </div>
           {%- if show_dynamic_checkout -%}
             {{ form | payment_button }}
           {%- endif -%}
+          {%- unless is_pdp_buybox -%}
+            <div class="sc-pdp-shipping-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>Free shipping on orders ₹499+ · Cash on Delivery available</span>
+            </div>
+          {%- endunless -%}
         </div>
       {%- endform -%}
     </product-form>

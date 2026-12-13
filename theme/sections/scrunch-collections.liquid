@@ -1,60 +1,85 @@
 {% comment %}
-  Scrunch & Create - Discover Collections Section
-  Why: Replicates the category cards with image overlays and description from features/products/components/CollectionsSection/
+  Scrunch & Create - Shop by Collection Showcase
+  Why: Implements the 5-card liquid-glass collection grid ("Everyday Essentials", "Premium Satin",
+  "Printed Collection", "Velvet Collection", "Jimmy Choo") matching the reference screenshot.
 {% endcomment %}
 
-<div class="sc-collections-section">
-  <div class="page-width">
-    <div class="sc-section-header">
-      <div class="sc-section-title-wrap">
-        <h2 class="sc-section-title">{{ section.settings.heading | default: "Discover Our Collections" }}</h2>
-        <p class="sc-section-subtitle">{{ section.settings.subheading | default: "Handmade for every occasion" }}</p>
-      </div>
+<div class="sc-collection-showcase-section sc-reveal">
+  <div class="sc-container">
+    <div class="sc-section-head">
+      <h2 class="sc-section-head__title">{{ section.settings.heading | default: 'Shop by Collection' | escape }}</h2>
+      <a href="{{ section.settings.view_all_link | default: routes.collections_url }}" class="sc-section-head__link">
+        <span>{{ section.settings.view_all_label | default: 'View All' | escape }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
 
-    <div class="sc-collections-grid">
+    <div class="sc-collection-showcase-grid">
       {%- for block in section.blocks -%}
         {%- liquid
+          assign col_title = block.settings.title | default: block.settings.collection.title | default: 'Collection'
           assign col_url = block.settings.collection.url | default: block.settings.link | default: routes.all_products_collection_url
-          assign col_title = block.settings.collection.title | default: block.settings.title
-          assign col_desc = block.settings.desc
-          assign col_img = block.settings.image
+          assign prod_thumb = nil
+          if block.settings.product_handle != blank
+            for candidate in collections['all'].products
+              if candidate.handle == block.settings.product_handle
+                assign prod_thumb = candidate
+                break
+              endif
+            endfor
+          endif
+          if prod_thumb == blank and block.settings.collection != blank
+            assign prod_thumb = block.settings.collection.products.first
+          endif
         -%}
 
-        <a href="{{ col_url }}" class="sc-col-card" {{ block.shopify_attributes }}>
-          <div class="sc-col-img-wrap">
-            {%- if col_img != blank -%}
+        <a href="{{ col_url }}" class="sc-col-glass-card" {{ block.shopify_attributes }}>
+          <div class="sc-col-glass-card__media">
+            {%- if block.settings.image != blank -%}
               <img
-                src="{{ col_img | image_url: width: 600 }}"
+                src="{{ block.settings.image | image_url: width: 500 }}"
+                srcset="{{ block.settings.image | image_url: width: 280 }} 280w, {{ block.settings.image | image_url: width: 500 }} 500w"
+                sizes="(max-width: 749px) 46vw, 250px"
                 alt="{{ col_title | escape }}"
                 loading="lazy"
-                width="600"
-                height="450"
-                class="sc-col-img"
+                decoding="async"
+                width="300"
+                height="250"
+              >
+            {%- elsif prod_thumb != blank and prod_thumb.featured_media != blank -%}
+              <img
+                src="{{ prod_thumb.featured_media | image_url: width: 500 }}"
+                srcset="{{ prod_thumb.featured_media | image_url: width: 280 }} 280w, {{ prod_thumb.featured_media | image_url: width: 500 }} 500w"
+                sizes="(max-width: 749px) 46vw, 250px"
+                alt="{{ col_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="250"
               >
             {%- elsif block.settings.image_url != blank -%}
               <img
                 src="{{ block.settings.image_url }}"
                 alt="{{ col_title | escape }}"
                 loading="lazy"
-                width="600"
-                height="450"
-                class="sc-col-img"
+                decoding="async"
+                width="300"
+                height="250"
               >
             {%- else -%}
-              <div class="sc-col-placeholder">🎀</div>
+              <img
+                src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}"
+                alt="{{ col_title | escape }}"
+                loading="lazy"
+                decoding="async"
+                width="300"
+                height="250"
+              >
             {%- endif -%}
-            <div class="sc-col-overlay">
-              <h3 class="sc-col-name">{{ col_title }}</h3>
-              {%- if block.settings.badge != blank -%}
-                <span class="sc-col-badge">{{ block.settings.badge }}</span>
-              {%- endif -%}
-            </div>
           </div>
-          {%- if col_desc != blank -%}
-            <div class="sc-col-body">
-              <p class="sc-col-desc">{{ col_desc }}</p>
-            </div>
+          <h3 class="sc-col-glass-card__title">{{ col_title | escape }}</h3>
+          {%- if block.settings.desc != blank -%}
+            <p class="sc-col-glass-card__sub">{{ block.settings.desc | escape }}</p>
           {%- endif -%}
         </a>
       {%- endfor -%}
@@ -72,52 +97,56 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "Discover Our Collections"
+      "default": "Shop by Collection"
     },
     {
       "type": "text",
-      "id": "subheading",
-      "label": "Subheading",
-      "default": "Handmade for every occasion"
+      "id": "view_all_label",
+      "label": "View All Text",
+      "default": "View All"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View All Link"
     }
   ],
   "blocks": [
     {
       "type": "collection_card",
-      "name": "Category Card",
+      "name": "Collection Card",
       "settings": [
         {
           "type": "collection",
           "id": "collection",
-          "label": "Collection"
+          "label": "Shopify Collection"
         },
         {
           "type": "text",
           "id": "title",
           "label": "Card Title",
-          "default": "Scrunchies"
+          "default": "Everyday Essentials"
         },
         {
           "type": "text",
-          "id": "badge",
-          "label": "Count / Badge",
-          "default": "24 styles"
+          "id": "desc",
+          "label": "Subtitle",
+          "default": "For daily looks"
         },
         {
-          "type": "textarea",
-          "id": "desc",
-          "label": "Description",
-          "default": "Luxurious fabric scrunchies that care for your hair"
+          "type": "text",
+          "id": "product_handle",
+          "label": "Product Handle for Thumbnail"
         },
         {
           "type": "image_picker",
           "id": "image",
-          "label": "Custom Image"
+          "label": "Custom Image Override"
         },
         {
           "type": "text",
           "id": "image_url",
-          "label": "Direct Image URL (Fallback)"
+          "label": "Image URL Fallback"
         },
         {
           "type": "url",
@@ -134,41 +163,46 @@
         {
           "type": "collection_card",
           "settings": {
-            "title": "Scrunchies",
-            "badge": "24 styles",
-            "desc": "Luxurious fabric scrunchies that care for your hair",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597198/scrunchcreate/products/scrunchie/classic/brown/sc-scrunchie-classic-brown-1.webp",
-            "link": "/collections/all"
+            "title": "Everyday Essentials",
+            "desc": "For daily looks",
+            "product_handle": "scrunchie-satin-mini",
+            "link": "/collections/scrunchies"
           }
         },
         {
           "type": "collection_card",
           "settings": {
-            "title": "Hair Bows",
-            "badge": "18 styles",
-            "desc": "Elegant bows for a sophisticated touch",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597148/scrunchcreate/products/hairbow/satin/black/sc-hairbow-satin-black-1.webp",
-            "link": "/collections/all"
+            "title": "Premium Satin",
+            "desc": "Soft & Luxe",
+            "product_handle": "scrunchie-tulip-sheer",
+            "link": "/collections/hair-bows"
           }
         },
         {
           "type": "collection_card",
           "settings": {
-            "title": "Hairclips",
-            "badge": "12 styles",
-            "desc": "Elegant clips for a stylish look",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597566/scrunchcreate/products/hairclip/rose/red/sc-hairclip-rose-red-1.webp",
-            "link": "/collections/all"
+            "title": "Printed Collection",
+            "desc": "Fun & Colorful",
+            "product_handle": "scrunchie-satin-printed",
+            "link": "/products/scrunchie-satin-printed"
           }
         },
         {
           "type": "collection_card",
           "settings": {
-            "title": "Gift Hampers",
-            "badge": "12 styles",
-            "desc": "Curated gift sets for your loved ones",
-            "image_url": "https://res.cloudinary.com/duu26sqog/image/upload/v1775597038/scrunchcreate/products/gifthamper/sc-gifthamper-1.webp",
-            "link": "/collections/all"
+            "title": "Velvet Collection",
+            "desc": "Rich & Elegant",
+            "product_handle": "hairbow-velvet",
+            "link": "/products/hairbow-velvet"
+          }
+        },
+        {
+          "type": "collection_card",
+          "settings": {
+            "title": "Jimmy Choo",
+            "desc": "Shiny & Premium",
+            "product_handle": "hairbow-jimmychoo",
+            "link": "/products/hairbow-jimmychoo"
           }
         }
       ]

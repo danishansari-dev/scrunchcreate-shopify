@@ -2,6 +2,58 @@
   "name": "t:sections.header.name",
   "type": "header",
   "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "blocks": {
+        "a_1": {
+          "type": "announcement",
+          "settings": {
+            "icon": "truck",
+            "text": "Free Shipping on Orders Above ₹499",
+            "link": "/collections/all"
+          }
+        },
+        "a_2": {
+          "type": "announcement",
+          "settings": {
+            "icon": "shield",
+            "text": "COD Available",
+            "link": "/collections/all"
+          }
+        },
+        "a_3": {
+          "type": "announcement",
+          "settings": {
+            "icon": "heart_text",
+            "text": "Handmade with Love ♡",
+            "link": "/collections/all"
+          }
+        },
+        "a_4": {
+          "type": "announcement",
+          "settings": {
+            "icon": "return",
+            "text": "Easy Returns",
+            "link": "/policies/refund-policy"
+          }
+        }
+      },
+      "block_order": [
+        "a_1",
+        "a_2",
+        "a_3",
+        "a_4"
+      ],
+      "settings": {
+        "auto_rotate": false,
+        "change_slides_speed": 5,
+        "color_scheme": "scheme-1",
+        "show_line_separator": false,
+        "show_social": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    },
     "header": {
       "type": "header",
       "settings": {
@@ -9,9 +61,9 @@
         "menu_color_scheme": "scheme-1",
         "logo_position": "middle-left",
         "menu": "main-menu",
-        "menu_type_desktop": "mega-menu",
+        "menu_type_desktop": "mega",
         "sticky_header_type": "always",
-        "show_line_separator": true,
+        "show_line_separator": false,
         "enable_country_selector": false,
         "enable_language_selector": false,
         "mobile_logo_position": "center",
@@ -22,6 +74,7 @@
     }
   },
   "order": [
+    "announcement-bar",
     "header"
   ]
 }

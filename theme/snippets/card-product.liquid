@@ -114,6 +114,34 @@
               </div>
             </div>
           {%- endif -%}
+          {%- liquid
+            assign card_first_var = card_product.selected_or_first_available_variant
+            assign card_price_clean = card_product.price | money_without_trailing_zeros | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+            unless card_price_clean contains '₹'
+              assign card_price_clean = '₹' | append: card_price_clean
+            endunless
+            assign card_img_clean = ''
+            if card_product.featured_media != blank
+              assign card_img_clean = card_product.featured_media | image_url: width: 533
+            endif
+          -%}
+          <button
+            type="button"
+            class="sc-wishlist-btn"
+            aria-label="Add {{ card_product.title | escape }} to wishlist"
+            aria-pressed="false"
+            data-product-id="{{ card_product.id }}"
+            data-product-handle="{{ card_product.handle | escape }}"
+            data-product-title="{{ card_product.title | escape }}"
+            data-product-price="{{ card_price_clean | escape }}"
+            data-product-image="{{ card_img_clean | escape }}"
+            data-product-url="{{ card_product_url | escape }}"
+            data-variant-id="{{ card_first_var.id }}"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
           <div class="card__content">
             <div class="card__information">
               <h3
@@ -155,14 +183,13 @@
           <div class="card__information">
             <div class="sc-card-meta-row">
               <span class="sc-card-category-pill">{{ card_product.type | default: 'Scrunchie' }}</span>
-              {% comment %}
-                Why: Five individual stars consume excessive horizontal space on mobile viewports.
-                We structure the stars with responsive classes so mobile displays a clean, compact "★ 4.9"
-                while desktop viewports retain the full "★★★★★ 4.9" visual layout.
-              {% endcomment %}
-              <span class="sc-card-rating" aria-label="Rating: 4.9 out of 5 stars">
-                <span class="sc-rating-star">★</span><span class="sc-rating-desktop-stars">★★★★</span> 4.9
-              </span>
+              {%- if card_product.metafields.reviews.rating.value != blank -%}
+                <span class="sc-card-rating" aria-label="Rating: {{ card_product.metafields.reviews.rating.value }} out of 5 stars">
+                  <span class="sc-rating-star">★</span> {{ card_product.metafields.reviews.rating.value }}
+                </span>
+              {%- else -%}
+                <span class="sc-card-rating">Handcrafted</span>
+              {%- endif -%}
             </div>
             <h3
               class="card__heading{% if card_product.featured_media or settings.card_style == 'standard' %} h5{% endif %}"

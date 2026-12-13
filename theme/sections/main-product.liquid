@@ -10,12 +10,12 @@
   {% endif %}
 >
   {{ 'section-main-product.css' | asset_url | stylesheet_tag }}
-  {{ 'component-accordion.css' | asset_url | stylesheet_tag }}
-  {{ 'component-price.css' | asset_url | stylesheet_tag }}
   {{ 'component-slider.css' | asset_url | stylesheet_tag }}
-  {{ 'component-rating.css' | asset_url | stylesheet_tag }}
-  {{ 'component-deferred-media.css' | asset_url | stylesheet_tag }}
   {{ 'scrunch-pdp-amazon.css' | asset_url | stylesheet_tag }}
+  <link rel="stylesheet" href="{{ 'component-accordion.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-rating.css' | asset_url }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="{{ 'component-deferred-media.css' | asset_url }}" media="print" onload="this.media='all'">
 
   {% unless product.has_only_default_variant %}
     {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
@@ -137,16 +137,16 @@
                   <div class="product__title" {{ block.shopify_attributes }}>
                     <h1>{{ product.title | escape }}</h1>
                     <div class="sc-pdp-rating-badge sc-amz-rating-row">
-                      <span class="sc-rating-score">4.9</span>
-                      <div class="sc-stars" role="img" aria-label="4.9 out of 5 stars">★★★★★</div>
-                      <a href="#sc-pdp-reviews" class="sc-amz-reviews-link" data-scroll-reviews>120+ ratings</a>
+                      {%- assign real_rating = product.metafields.reviews.rating.value -%}
+                      {%- assign real_rating_count = product.metafields.reviews.rating_count.value | plus: 0 -%}
+                      {%- if real_rating != blank and real_rating_count > 0 -%}
+                        <span class="sc-rating-score">{{ real_rating }}</span>
+                        <div class="sc-stars" role="img" aria-label="{{ real_rating }} out of 5 stars">★★★★★</div>
+                        <a href="#sc-pdp-reviews" class="sc-amz-reviews-link" data-scroll-reviews>{{ real_rating_count }} ratings</a>
+                      {%- endif -%}
                       <span class="sc-rating-highlight">Handcrafted in India</span>
+                      <a href="#sc-pdp-reviews" class="sc-amz-reviews-link" data-scroll-reviews>Quality promise &amp; reviews</a>
                     </div>
-                    <a href="{{ product.url }}" class="product__title">
-                      <h2 class="h1">
-                        {{ product.title | escape }}
-                      </h2>
-                    </a>
                   </div>
                 {%- when 'price' -%}
                   {%- liquid
@@ -697,10 +697,10 @@
                     </div>
                   </aside>
                 {%- endif -%}
-                {{ 'component-card.css' | asset_url | stylesheet_tag }}
-                {{ 'component-complementary-products.css' | asset_url | stylesheet_tag }}
+                <link rel="stylesheet" href="{{ 'component-card.css' | asset_url }}" media="print" onload="this.media='all'">
+                <link rel="stylesheet" href="{{ 'component-complementary-products.css' | asset_url }}" media="print" onload="this.media='all'">
                 {%- if block.settings.enable_quick_add -%}
-                  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+                  <link rel="stylesheet" href="{{ 'quick-add.css' | asset_url }}" media="print" onload="this.media='all'">
                   <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
                 {%- endif -%}
               </product-recommendations>
@@ -731,7 +731,7 @@
               {{- 'icon-close.svg' | inline_asset_content -}}
             </button>
             <div class="product-popup-modal__content-info">
-              <h1 class="h2">{{ block.settings.page.title | escape }}</h1>
+              <h2 class="h2">{{ block.settings.page.title | escape }}</h2>
               {{ block.settings.page.content }}
             </div>
           </div>

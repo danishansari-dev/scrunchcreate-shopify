@@ -50,6 +50,10 @@
     unless clean_compare_price contains '₹'
       assign clean_compare_price = '₹' | append: clean_compare_price
     endunless
+    if compare_at_price > price
+      assign sc_savings_diff = compare_at_price | minus: price
+      assign sc_discount_pct = sc_savings_diff | times: 100 | divided_by: compare_at_price
+    endif
   endif
 -%}
 
@@ -119,7 +123,11 @@
     </div>
     {%- if show_badges -%}
       <span class="badge price__badge-sale color-{{ settings.sale_badge_color_scheme }}">
-        {{ 'products.product.on_sale' | t }}
+        {%- if sc_discount_pct and sc_discount_pct > 0 -%}
+          -{{ sc_discount_pct }}% OFF
+        {%- else -%}
+          {{ 'products.product.on_sale' | t }}
+        {%- endif -%}
       </span>
 
       <span class="badge price__badge-sold-out color-{{ settings.sold_out_badge_color_scheme }}">

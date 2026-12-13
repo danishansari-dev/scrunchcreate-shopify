@@ -4,6 +4,7 @@
 {{ 'component-price.css' | asset_url | stylesheet_tag }}
 {{ 'component-discounts.css' | asset_url | stylesheet_tag }}
 {{ 'quantity-popover.css' | asset_url | stylesheet_tag }}
+{{ 'scrunch-cart-drawer.css' | asset_url | stylesheet_tag }}
 
 {%- style -%}
   .section-{{ section.id }}-padding {
@@ -38,7 +39,7 @@
     </div>
 
     <div class="cart__warnings">
-      <h1 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h1>
+      <h2 class="cart__empty-text h1">{{ 'sections.cart.empty' | t }}</h2>
       <a href="{{ routes.all_products_collection_url }}" class="button">
         {{ 'general.continue_shopping' | t }}
       </a>
@@ -53,34 +54,12 @@
 
     <form action="{{ routes.cart_url }}" class="cart__contents critical-hidden" method="post" id="cart">
       {% comment %}
-        Scrunch & Create — Free Shipping Progress Bar (Cart Page)
-        Why: Mirrors the cart drawer's AOV incentive on the standalone /cart page so users who
-        navigate directly here still see how close they are to the ₹499 free shipping threshold.
+        Scrunch & Create — Configurable Milestones Progress Bar (Cart Page)
+        Why: Mirrors the cart drawer's configurable shipping/gift/promo tracker on /cart so
+        shoppers always see identical threshold logic controlled from Theme Settings.
       {% endcomment %}
       {%- if cart != empty -%}
-        {%- assign free_shipping_threshold = 49900 -%}
-        {%- assign cart_total = cart.total_price -%}
-        <div class="sc-free-shipping-bar sc-free-shipping-bar--cart-page">
-          {%- if cart_total >= free_shipping_threshold -%}
-            <div class="sc-shipping-text is-unlocked">
-              <span class="sc-shipping-icon">🎉</span>
-              <span>You've unlocked <strong>FREE Shipping!</strong></span>
-            </div>
-            <div class="sc-shipping-meter">
-              <div class="sc-shipping-meter-fill is-full" style="width: 100%;"></div>
-            </div>
-          {%- else -%}
-            {%- assign remaining_amount = free_shipping_threshold | minus: cart_total -%}
-            <div class="sc-shipping-text">
-              <span class="sc-shipping-icon">🚚</span>
-              <span>Add <strong>{{ remaining_amount | money }}</strong> more for <strong>FREE Shipping</strong></span>
-            </div>
-            {%- assign progress_pct = cart_total | times: 100 | divided_by: free_shipping_threshold -%}
-            <div class="sc-shipping-meter">
-              <div class="sc-shipping-meter-fill" style="width: {{ progress_pct }}%;"></div>
-            </div>
-          {%- endif -%}
-        </div>
+        {%- render 'scrunch-cart-milestones', cart: cart, context: 'page' -%}
       {%- endif -%}
 
       <div class="cart__items" id="main-cart-items" data-id="{{ section.id }}">

@@ -1449,6 +1449,126 @@
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",
         "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "Free Shipping Milestone"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_free_shipping_enable",
+        "label": "Show free shipping progress bar",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "cart_free_shipping_threshold",
+        "label": "Free shipping threshold (in store currency)",
+        "default": 499,
+        "info": "Matches your store shipping rate (for example 499 for ₹499). Set 0 or disable above to hide."
+      },
+      {
+        "type": "text",
+        "id": "cart_free_shipping_label",
+        "label": "Free shipping reward label",
+        "default": "Free Shipping"
+      },
+      {
+        "type": "header",
+        "content": "Gift Milestone (Optional)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_gift_milestone_enable",
+        "label": "Enable free gift milestone",
+        "default": false
+      },
+      {
+        "type": "number",
+        "id": "cart_gift_milestone_threshold",
+        "label": "Gift milestone threshold (in store currency)",
+        "default": 799
+      },
+      {
+        "type": "text",
+        "id": "cart_gift_milestone_title",
+        "label": "Gift milestone reward label",
+        "default": "Free Hair Accessory Gift"
+      },
+      {
+        "type": "product",
+        "id": "cart_gift_milestone_product",
+        "label": "Gift product",
+        "info": "Select an active product (use a ₹0 gift SKU if auto-adding to bag)."
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_gift_milestone_auto_add",
+        "label": "Auto-add ₹0 gift product when unlocked",
+        "default": false,
+        "info": "Automatically adds the selected ₹0 gift item on unlock and removes it if bag total drops below the threshold."
+      },
+      {
+        "type": "header",
+        "content": "Promotional Milestone (Optional)"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_promo_milestone_enable",
+        "label": "Enable promotional discount milestone",
+        "default": false
+      },
+      {
+        "type": "number",
+        "id": "cart_promo_milestone_threshold",
+        "label": "Promotional milestone threshold (in store currency)",
+        "default": 1199
+      },
+      {
+        "type": "text",
+        "id": "cart_promo_milestone_title",
+        "label": "Promotional reward title",
+        "default": "Extra Savings"
+      },
+      {
+        "type": "text",
+        "id": "cart_promo_milestone_code",
+        "label": "Shopify discount code (optional)",
+        "info": "Enter an active Shopify discount code created in Discounts admin (or leave blank for automatic discounts)."
+      },
+      {
+        "type": "header",
+        "content": "Cart Product Recommendations"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_recs_enable",
+        "label": "Show recommendations in cart drawer",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_recs_heading",
+        "label": "Recommendations heading",
+        "default": "Complete Your Hair Routine"
+      },
+      {
+        "type": "collection",
+        "id": "cart_recs_scrunchies_collection",
+        "label": "Scrunchies collection",
+        "info": "Optional override; defaults to the scrunchies collection if left blank."
+      },
+      {
+        "type": "collection",
+        "id": "cart_recs_clips_collection",
+        "label": "Hair Clips collection",
+        "info": "Optional override; defaults to the hair-clips collection if left blank."
+      },
+      {
+        "type": "collection",
+        "id": "cart_recs_bows_collection",
+        "label": "Hair Bows collection",
+        "info": "Optional override; defaults to the hair-bows collection if left blank."
       }
     ]
   },

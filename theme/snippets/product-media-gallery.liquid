@@ -1,18 +1,20 @@
+{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
 {% comment %}
-  Renders a product media gallery. Should be used with 'media-gallery.js'
-  Also see 'product-media-modal'
+  Scrunch & Create - Premium Liquid Glass Product Media Gallery
+  Why: Places all product thumbnails in a sleek vertical scrollable rail on the LEFT
+  of the large main image on desktop/tablet (and horizontal strip below on mobile),
+  supports smooth crossfade transitions, hover pan zoom + click lightbox, and stays
+  synced with Color variant switches.
 
   Accepts:
   - product: {Object} Product liquid object
   - variant_images: {Array} Product images associated with a variant
   - limit: {Number} (optional) When passed, limits the number of media items to render
-
-  Usage:
-  {% render 'product-media-gallery' %}
 {% endcomment %}
 
 {%- liquid
-  if section.settings.hide_variants and variant_images.size == product.media.size
+  assign hide_variant_media = section.settings.hide_variants
+  if hide_variant_media and variant_images.size == product.media.size
     assign single_media_visible = true
   endif
 
@@ -21,7 +23,7 @@
   endif
 
   assign media_count = product.media.size
-  if section.settings.hide_variants and media_count > 1 and variant_images.size > 0
+  if hide_variant_media and media_count > 1 and variant_images.size > 0
     assign media_count = media_count | minus: variant_images.size | plus: 1
   endif
 
@@ -34,100 +36,65 @@
   endif
 
   if section.settings.media_size == 'large'
-    assign media_width = 0.65
+    assign media_width = 0.58
   elsif section.settings.media_size == 'medium'
     assign media_width = 0.55
   elsif section.settings.media_size == 'small'
     assign media_width = 0.45
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+  assign current_color = current_variant.option1 | default: current_variant.title | downcase | strip
+  assign featured_media = nil
+  if current_color != blank
+    for media in product.media
+      assign media_src_down = media.src | downcase
+      if media_src_down contains current_color
+        assign featured_media = media
+        break
+      endif
+    endfor
+  endif
+  if featured_media == null
+    assign featured_media = current_variant.featured_media | default: product.featured_media
   endif
 -%}
 
 <media-gallery
   id="MediaGallery-{{ section.id }}"
   role="region"
-  {% if section.settings.enable_sticky_info %}
-    class="product__column-sticky"
-  {% endif %}
+  class="sc-pdp-media-gallery{% if media_count <= 1 %} sc-pdp-media-gallery--single{% endif %}{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
   aria-label="{{ 'products.product.media.gallery_viewer' | t }}"
   data-desktop-layout="{{ section.settings.gallery_layout }}"
 >
   <div id="GalleryStatus-{{ section.id }}" class="visually-hidden" role="status"></div>
-  <slider-component id="GalleryViewer-{{ section.id }}" class="slider-mobile-gutter">
-    <a class="skip-to-content-link button visually-hidden quick-add-hidden" href="#ProductInfo-{{ section.id }}">
-      {{ 'accessibility.skip_to_product_info' | t }}
-    </a>
-    <ul
-      id="Slider-Gallery-{{ section.id }}"
-      class="product__media-list contains-media grid grid--peek list-unstyled slider slider--mobile"
-      role="list"
-    >
-      {%- assign current_variant = product.selected_or_first_available_variant -%}
-      {%- assign current_color = current_variant.option1 | default: current_variant.title | downcase | strip -%}
-      {%- assign featured_media = nil -%}
-      {%- if current_color != blank -%}
-        {%- for media in product.media -%}
-          {%- assign media_src_down = media.src | downcase -%}
-          {%- if media_src_down contains current_color -%}
-            {%- assign featured_media = media -%}
-            {%- break -%}
-          {%- endif -%}
-        {%- endfor -%}
-      {%- endif -%}
-      {%- if featured_media == null -%}
-        {%- assign featured_media = current_variant.featured_media | default: product.featured_media -%}
-      {%- endif -%}
 
-      {%- if featured_media != null -%}
-        <li
-          id="Slide-{{ section.id }}-{{ featured_media.id }}"
-          class="product__media-item grid__item slider__slide is-active{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
-          data-media-id="{{ section.id }}-{{ featured_media.id }}"
-          data-media-alt="{{ featured_media.alt | escape }}"
-          data-media-src="{{ featured_media.src | escape }}"
-        >
+  <div class="sc-pdp-gallery-stage{% if media_count <= 1 %} sc-pdp-gallery-stage--single{% endif %}">
+    <!-- Main Prominent Frosted Media Viewer -->
+    <slider-component id="GalleryViewer-{{ section.id }}" class="sc-pdp-viewer slider-mobile-gutter">
+      <a class="skip-to-content-link button visually-hidden quick-add-hidden" href="#ProductInfo-{{ section.id }}">
+        {{ 'accessibility.skip_to_product_info' | t }}
+      </a>
+
+      <ul
+        id="Slider-Gallery-{{ section.id }}"
+        class="product__media-list contains-media grid grid--peek list-unstyled slider slider--mobile"
+        role="list"
+      >
+        {%- assign media_position = 0 -%}
+        {%- if featured_media != null -%}
           {%- assign media_position = 1 -%}
-          {% render 'product-thumbnail',
-            media: featured_media,
-            media_count: media_count,
-            position: media_position,
-            desktop_layout: section.settings.gallery_layout,
-            mobile_layout: section.settings.mobile_thumbnails,
-            loop: section.settings.enable_video_looping,
-            modal_id: section.id,
-            xr_button: true,
-            media_width: media_width,
-            media_fit: section.settings.media_fit,
-            constrain_to_viewport: section.settings.constrain_to_viewport,
-            lazy_load: false
-          %}
-        </li>
-      {%- endif -%}
-      {%- for media in product.media -%}
-        {% if media_position >= limit
-          or media_position >= 1
-          and section.settings.hide_variants
-          and variant_images contains media.src
-        %}
-          {% continue %}
-        {% endif %}
-
-        {%- unless media.id == featured_media.id -%}
           <li
-            id="Slide-{{ section.id }}-{{ media.id }}"
-            class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
-            data-media-id="{{ section.id }}-{{ media.id }}"
-            data-media-alt="{{ media.alt | escape }}"
-            data-media-src="{{ media.src | escape }}"
+            id="Slide-{{ section.id }}-{{ featured_media.id }}"
+            class="product__media-item grid__item slider__slide is-active{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media.media_type != 'image' %} product__media-item--full{% endif %}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+            data-media-id="{{ section.id }}-{{ featured_media.id }}"
+            data-media-alt="{{ featured_media.alt | escape }}"
+            data-media-src="{{ featured_media.src | escape }}"
+            data-zoom-src="{{ featured_media.preview_image | image_url: width: 2048 }}"
+            data-media-position="{{ media_position }}"
           >
-            {%- liquid
-              assign media_position = media_position | default: 0 | plus: 1
-              assign lazy_load = false
-              if media_position > 1
-                assign lazy_load = true
-              endif
-            -%}
             {% render 'product-thumbnail',
-              media: media,
+              media: featured_media,
               media_count: media_count,
               position: media_position,
               desktop_layout: section.settings.gallery_layout,
@@ -138,216 +105,320 @@
               media_width: media_width,
               media_fit: section.settings.media_fit,
               constrain_to_viewport: section.settings.constrain_to_viewport,
-              lazy_load: lazy_load
+              lazy_load: false
             %}
           </li>
-        {%- endunless -%}
-      {%- endfor -%}
-    </ul>
-    <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
-      <button
-        type="button"
-        class="slider-button slider-button--prev"
-        name="previous"
-        aria-label="{{ 'general.slider.previous_slide' | t }}"
-      >
-        <span class="svg-wrapper">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </span>
-      </button>
-      <div class="slider-counter caption">
-        <span class="slider-counter--current">1</span>
-        <span aria-hidden="true"> / </span>
-        <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
-        <span class="slider-counter--total">{{ media_count }}</span>
-      </div>
-      <button
-        type="button"
-        class="slider-button slider-button--next"
-        name="next"
-        aria-label="{{ 'general.slider.next_slide' | t }}"
-      >
-        <span class="svg-wrapper">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </span>
-      </button>
-    </div>
-  </slider-component>
-  {%- if first_3d_model -%}
-    <button
-      class="button button--full-width product__xr-button"
-      type="button"
-      aria-label="{{ 'products.product.xr_button_label' | t }}"
-      data-shopify-xr
-      data-shopify-model3d-id="{{ first_3d_model.id }}"
-      data-shopify-title="{{ product.title | escape }}"
-      data-shopify-xr-hidden
-    >
-      <span class="svg-wrapper">
-        {{- 'icon-3d-model.svg' | inline_asset_content -}}
-      </span>
-      {{ 'products.product.xr_button' | t }}
-    </button>
-  {%- endif -%}
-  {%- liquid
-    assign is_not_limited_to_single_item = false
-    if limit == null or limit > 1
-      assign is_not_limited_to_single_item = true
-    endif
-  -%}
-  {%- if is_not_limited_to_single_item
-    and media_count > 1
-    and section.settings.gallery_layout contains 'thumbnail'
-    or section.settings.mobile_thumbnails == 'show'
-  -%}
-    <slider-component
-      id="GalleryThumbnails-{{ section.id }}"
-      class="thumbnail-slider slider-mobile-gutter quick-add-hidden{% unless section.settings.gallery_layout contains 'thumbnail' %} medium-hide large-up-hide{% endunless %}{% if section.settings.mobile_thumbnails != 'show' %} small-hide{% endif %}{% if media_count <= 3 %} thumbnail-slider--no-slide{% endif %}"
-    >
-      <button
-        type="button"
-        class="slider-button slider-button--prev{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
-        name="previous"
-        aria-label="{{ 'general.slider.previous_slide' | t }}"
-        aria-controls="GalleryThumbnails-{{ section.id }}"
-        data-step="3"
-      >
-        <span class="svg-wrapper">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
-        </span>
-      </button>
-      <ul
-        id="Slider-Thumbnails-{{ section.id }}"
-        class="thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
-      >
-        {%- capture sizes -%}
-          (min-width: {{ settings.page_width }}px) calc(({{ settings.page_width | minus: 100 | times: media_width | round }} - 4rem) / 4),
-          (min-width: 990px) calc(({{ media_width | times: 100 }}vw - 4rem) / 4),
-          (min-width: 750px) calc((100vw - 15rem) / 8),
-          calc((100vw - 8rem) / 3)
-        {%- endcapture -%}
-
-        {%- if featured_media != null -%}
-          {%- liquid
-            capture media_index
-              if featured_media.media_type == 'model'
-                increment model_index
-              elsif featured_media.media_type == 'video' or featured_media.media_type == 'external_video'
-                increment video_index
-              elsif featured_media.media_type == 'image'
-                increment image_index
-              endif
-            endcapture
-            assign media_index = media_index | plus: 1
-          -%}
-          <li
-            id="Slide-Thumbnails-{{ section.id }}-0"
-            class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains featured_media.src %} thumbnail-list_item--variant{% endif %}"
-            data-target="{{ section.id }}-{{ featured_media.id }}"
-            data-media-position="{{ media_index }}"
-          >
-            {%- capture thumbnail_id -%}
-              Thumbnail-{{ section.id }}-0
-            {%- endcapture -%}
-            <button
-              class="thumbnail global-media-settings global-media-settings--no-shadow"
-              aria-label="{%- if featured_media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media_index }}{%- elsif featured_media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media_index }}{%- elsif featured_media.media_type == 'video' or featured_media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media_index }}{%- endif -%}"
-              aria-current="true"
-              aria-controls="GalleryViewer-{{ section.id }}"
-              aria-describedby="{{ thumbnail_id }}"
-            >
-              {{
-                featured_media.preview_image
-                | image_url: width: 416
-                | image_tag:
-                  loading: 'lazy',
-                  sizes: sizes,
-                  widths: '54, 74, 104, 162, 208, 324, 416',
-                  id: thumbnail_id,
-                  alt: featured_media.alt
-                | escape
-              }}
-            </button>
-          </li>
         {%- endif -%}
+
         {%- for media in product.media -%}
+          {%- if limit != null and media_position >= limit -%}
+            {%- break -%}
+          {%- endif -%}
+          {%- if media_position >= 1 and hide_variant_media and variant_images contains media.src -%}
+            {%- continue -%}
+          {%- endif -%}
+
           {%- unless media.id == featured_media.id -%}
             {%- liquid
-              capture media_index
-                if media.media_type == 'model'
-                  increment model_index
-                elsif media.media_type == 'video' or media.media_type == 'external_video'
-                  increment video_index
-                elsif media.media_type == 'image'
-                  increment image_index
-                endif
-              endcapture
-              assign media_index = media_index | plus: 1
+              assign media_position = media_position | plus: 1
+              assign lazy_load = true
+              if media_position <= 8 or variant_images contains media.src
+                assign lazy_load = false
+              endif
             -%}
             <li
-              id="Slide-Thumbnails-{{ section.id }}-{{ forloop.index }}"
-              class="thumbnail-list__item slider__slide{% if section.settings.hide_variants and variant_images contains media.src %} thumbnail-list_item--variant{% endif %}"
-              data-target="{{ section.id }}-{{ media.id }}"
-              data-media-position="{{ media_index }}"
+              id="Slide-{{ section.id }}-{{ media.id }}"
+              class="product__media-item grid__item slider__slide{% if single_media_visible %} product__media-item--single{% endif %}{% if featured_media == nil and forloop.index == 1 %} is-active{% endif %}{% if media.media_type != 'image' %} product__media-item--full{% endif %}"
+              data-media-id="{{ section.id }}-{{ media.id }}"
               data-media-alt="{{ media.alt | escape }}"
               data-media-src="{{ media.src | escape }}"
+              data-zoom-src="{{ media.preview_image | image_url: width: 2048 }}"
+              data-media-position="{{ media_position }}"
             >
-              {%- if media.media_type == 'model' -%}
-                <span class="thumbnail__badge" aria-hidden="true">
-                  <span class="svg-wrapper">
-                    {{- 'icon-3d-model.svg' | inline_asset_content -}}
-                  </span>
-                </span>
-              {%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}
-                <span class="thumbnail__badge" aria-hidden="true">
-                  <span class="svg-wrapper">
-                    {{- 'icon-play.svg' | inline_asset_content -}}
-                  </span>
-                </span>
-              {%- endif -%}
-              {%- capture thumbnail_id -%}
-                Thumbnail-{{ section.id }}-{{ forloop.index }}
-              {%- endcapture -%}
-              <button
-                class="thumbnail global-media-settings global-media-settings--no-shadow"
-                aria-label="{%- if media.media_type == 'image' -%}{{ 'products.product.media.load_image' | t: index: media_index }}{%- elsif media.media_type == 'model' -%}{{ 'products.product.media.load_model' | t: index: media_index }}{%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}{{ 'products.product.media.load_video' | t: index: media_index }}{%- endif -%}"
-                {% if media == product.selected_or_first_available_variant.featured_media
-                  or product.selected_or_first_available_variant.featured_media == null
-                  and forloop.index == 1
-                %}
-                  aria-current="true"
-                {% endif %}
-                aria-controls="GalleryViewer-{{ section.id }}"
-                aria-describedby="{{ thumbnail_id }}"
-              >
-                {{
-                  media.preview_image
-                  | image_url: width: 416
-                  | image_tag:
-                    loading: 'lazy',
-                    sizes: sizes,
-                    widths: '54, 74, 104, 162, 208, 324, 416',
-                    id: thumbnail_id,
-                    alt: media.alt
-                  | escape
-                }}
-              </button>
+              {% render 'product-thumbnail',
+                media: media,
+                media_count: media_count,
+                position: media_position,
+                desktop_layout: section.settings.gallery_layout,
+                mobile_layout: section.settings.mobile_thumbnails,
+                loop: section.settings.enable_video_looping,
+                modal_id: section.id,
+                xr_button: true,
+                media_width: media_width,
+                media_fit: section.settings.media_fit,
+                constrain_to_viewport: section.settings.constrain_to_viewport,
+                lazy_load: lazy_load
+              %}
             </li>
           {%- endunless -%}
         {%- endfor -%}
       </ul>
+
+      {%- if media_count > 1 -%}
+        <!-- Frosted Stage Overlay Prev/Next Controls & Photo Counter -->
+        <button
+          type="button"
+          class="sc-pdp-stage-arrow sc-pdp-stage-arrow--prev quick-add-hidden"
+          data-sc-gallery-prev
+          aria-label="{{ 'general.slider.previous_slide' | t }}"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="sc-pdp-stage-arrow sc-pdp-stage-arrow--next quick-add-hidden"
+          data-sc-gallery-next
+          aria-label="{{ 'general.slider.next_slide' | t }}"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <div class="sc-pdp-stage-meta quick-add-hidden" aria-hidden="true">
+          <span class="sc-pdp-stage-counter" data-sc-gallery-counter>1 / {{ media_count }}</span>
+          <span class="sc-pdp-stage-zoom-hint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <span class="sc-pdp-zoom-hint-text">Hover or click to zoom</span>
+          </span>
+        </div>
+      {%- else -%}
+        <div class="sc-pdp-stage-meta quick-add-hidden" aria-hidden="true">
+          <span class="sc-pdp-stage-zoom-hint">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+            <span class="sc-pdp-zoom-hint-text">Hover or click to zoom</span>
+          </span>
+        </div>
+      {%- endif -%}
+
+      <div class="slider-buttons quick-add-hidden{% if hide_mobile_slider %} small-hide{% endif %}">
+        <button
+          type="button"
+          class="slider-button slider-button--prev"
+          name="previous"
+          aria-label="{{ 'general.slider.previous_slide' | t }}"
+        >
+          <span class="svg-wrapper">
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </span>
+        </button>
+        <div class="slider-counter caption">
+          <span class="slider-counter--current">1</span>
+          <span aria-hidden="true"> / </span>
+          <span class="visually-hidden">{{ 'general.slider.of' | t }}</span>
+          <span class="slider-counter--total">{{ media_count }}</span>
+        </div>
+        <button
+          type="button"
+          class="slider-button slider-button--next"
+          name="next"
+          aria-label="{{ 'general.slider.next_slide' | t }}"
+        >
+          <span class="svg-wrapper">
+            {{- 'icon-caret.svg' | inline_asset_content -}}
+          </span>
+        </button>
+      </div>
+
+      <!-- Translucent Amazon-style Zoom Lens Reticle on Main Stage -->
+      <div class="sc-amz-zoom-lens" aria-hidden="true"></div>
+    </slider-component>
+
+    {%- if first_3d_model -%}
       <button
+        class="button button--full-width product__xr-button"
         type="button"
-        class="slider-button slider-button--next{% if media_count <= 3 %} small-hide{% endif %}{% if media_count <= 4 %} medium-hide large-up-hide{% endif %}"
-        name="next"
-        aria-label="{{ 'general.slider.next_slide' | t }}"
-        aria-controls="GalleryThumbnails-{{ section.id }}"
-        data-step="3"
+        aria-label="{{ 'products.product.xr_button_label' | t }}"
+        data-shopify-xr
+        data-shopify-model3d-id="{{ first_3d_model.id }}"
+        data-shopify-title="{{ product.title | escape }}"
+        data-shopify-xr-hidden
       >
         <span class="svg-wrapper">
-          {{- 'icon-caret.svg' | inline_asset_content -}}
+          {{- 'icon-3d-model.svg' | inline_asset_content -}}
         </span>
+        {{ 'products.product.xr_button' | t }}
       </button>
-    </slider-component>
-  {%- endif -%}
+    {%- endif -%}
+
+    {%- liquid
+      assign is_not_limited_to_single_item = false
+      if limit == null or limit > 1
+        assign is_not_limited_to_single_item = true
+      endif
+    -%}
+    {%- if is_not_limited_to_single_item and media_count > 1 -%}
+      <!-- Left Vertical Thumbnail Rail (Desktop/Tablet) / Bottom Horizontal Strip (Mobile) -->
+      <slider-component
+        id="GalleryThumbnails-{{ section.id }}"
+        class="sc-pdp-thumb-rail thumbnail-slider slider-mobile-gutter quick-add-hidden{% if section.settings.mobile_thumbnails != 'show' %} small-hide{% endif %}{% if media_count <= 5 %} sc-pdp-thumb-rail--compact{% endif %}"
+      >
+        <button
+          type="button"
+          class="sc-thumb-rail-btn sc-thumb-rail-btn--prev slider-button slider-button--prev"
+          name="previous"
+          aria-label="Scroll thumbnails up or left"
+          aria-controls="GalleryThumbnails-{{ section.id }}"
+          data-sc-thumb-prev
+          data-step="3"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </button>
+
+        <ul
+          id="Slider-Thumbnails-{{ section.id }}"
+          class="sc-thumb-rail-list thumbnail-list list-unstyled slider slider--mobile{% if section.settings.gallery_layout == 'thumbnail_slider' %} slider--tablet-up{% endif %}"
+        >
+          {%- assign thumb_pos = 0 -%}
+
+          {%- if featured_media != null -%}
+            {%- assign thumb_pos = thumb_pos | plus: 1 -%}
+            {%- capture thumbnail_id -%}Thumbnail-{{ section.id }}-0{%- endcapture -%}
+            <li
+              id="Slide-Thumbnails-{{ section.id }}-0"
+              class="sc-thumb-item thumbnail-list__item slider__slide{% if hide_variant_media and variant_images contains featured_media.src %} thumbnail-list_item--variant{% endif %}"
+              data-target="{{ section.id }}-{{ featured_media.id }}"
+              data-media-position="{{ thumb_pos }}"
+              data-media-alt="{{ featured_media.alt | escape }}"
+              data-media-src="{{ featured_media.src | escape }}"
+            >
+              <button
+                type="button"
+                class="sc-thumb-btn thumbnail global-media-settings global-media-settings--no-shadow"
+                aria-label="View product media {{ thumb_pos }} of {{ media_count }}"
+                aria-current="true"
+                aria-controls="GalleryViewer-{{ section.id }}"
+                aria-describedby="{{ thumbnail_id }}"
+              >
+                <img
+                  id="{{ thumbnail_id }}"
+                  src="{{ featured_media.preview_image | image_url: width: 220 }}"
+                  alt="{{ featured_media.alt | default: product.title | escape }}"
+                  loading="eager"
+                  decoding="async"
+                  width="110"
+                  height="110"
+                >
+              </button>
+            </li>
+          {%- endif -%}
+
+          {%- for media in product.media -%}
+            {%- if limit != null and thumb_pos >= limit -%}
+              {%- break -%}
+            {%- endif -%}
+            {%- if thumb_pos >= 1 and hide_variant_media and variant_images contains media.src -%}
+              {%- continue -%}
+            {%- endif -%}
+
+            {%- unless media.id == featured_media.id -%}
+            {%- liquid
+              assign thumb_pos = thumb_pos | plus: 1
+              assign thumb_loading = 'lazy'
+              if thumb_pos <= 12 or variant_images contains media.src
+                assign thumb_loading = 'eager'
+              endif
+            -%}
+              {%- capture thumbnail_id -%}Thumbnail-{{ section.id }}-{{ thumb_pos }}{%- endcapture -%}
+              <li
+                id="Slide-Thumbnails-{{ section.id }}-{{ thumb_pos }}"
+                class="sc-thumb-item thumbnail-list__item slider__slide{% if hide_variant_media and variant_images contains media.src %} thumbnail-list_item--variant{% endif %}"
+                data-target="{{ section.id }}-{{ media.id }}"
+                data-media-position="{{ thumb_pos }}"
+                data-media-alt="{{ media.alt | escape }}"
+                data-media-src="{{ media.src | escape }}"
+              >
+                {%- if media.media_type == 'model' -%}
+                  <span class="thumbnail__badge" aria-hidden="true">
+                    <span class="svg-wrapper">
+                      {{- 'icon-3d-model.svg' | inline_asset_content -}}
+                    </span>
+                  </span>
+                {%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}
+                  <span class="thumbnail__badge" aria-hidden="true">
+                    <span class="svg-wrapper">
+                      {{- 'icon-play.svg' | inline_asset_content -}}
+                    </span>
+                  </span>
+                {%- endif -%}
+                <button
+                  type="button"
+                  class="sc-thumb-btn thumbnail global-media-settings global-media-settings--no-shadow"
+                  aria-label="View product media {{ thumb_pos }} of {{ media_count }}"
+                  {% if featured_media == null and thumb_pos == 1 %}aria-current="true"{% endif %}
+                  aria-controls="GalleryViewer-{{ section.id }}"
+                  aria-describedby="{{ thumbnail_id }}"
+                >
+                  <img
+                    id="{{ thumbnail_id }}"
+                    src="{{ media.preview_image | image_url: width: 220 }}"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    loading="{{ thumb_loading }}"
+                    decoding="async"
+                    width="110"
+                    height="110"
+                  >
+                </button>
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        </ul>
+
+        <button
+          type="button"
+          class="sc-thumb-rail-btn sc-thumb-rail-btn--next slider-button slider-button--next"
+          name="next"
+          aria-label="Scroll thumbnails down or right"
+          aria-controls="GalleryThumbnails-{{ section.id }}"
+          data-sc-thumb-next
+          data-step="3"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </slider-component>
+    {%- endif -%}
+  </div>
+
+  <!-- Interactive Zoom Caption & Right-Side Magnified Flyout Portal (Desktop) -->
+  <p class="sc-amz-zoom-caption quick-add-hidden">
+    <span class="sc-amz-zoom-caption__desktop">Roll over image to zoom in &middot; Click to expand full screen</span>
+    <span class="sc-amz-zoom-caption__mobile">Tap image to open full-screen zoom</span>
+  </p>
+
+  <div
+    id="ScAmzZoomFlyout-{{ section.id }}"
+    class="sc-amz-zoom-flyout quick-add-hidden"
+    aria-hidden="true"
+  >
+    {%- if featured_media != null -%}
+      <img
+        src="{{ featured_media.preview_image | image_url: width: 1200 }}"
+        alt=""
+        class="sc-amz-zoom-flyout__img"
+        width="1200"
+        height="1200"
+        loading="eager"
+        decoding="async"
+      >
+    {%- else -%}
+      <img src="{{ 'sc-hero-scrunchies.jpg' | asset_url }}" alt="" class="sc-amz-zoom-flyout__img" width="1200" height="1200" loading="eager" decoding="async">
+    {%- endif -%}
+    <span class="sc-amz-zoom-flyout__label">High-Resolution View</span>
+  </div>
 </media-gallery>

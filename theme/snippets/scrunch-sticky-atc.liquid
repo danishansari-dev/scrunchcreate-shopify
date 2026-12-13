@@ -31,7 +31,7 @@
             alt="{{ product.title | escape }}"
             width="52"
             height="52"
-            loading="lazy"
+            loading="eager"
             class="sc-sticky-atc__thumb"
           >
         </div>
@@ -94,7 +94,10 @@
       const stickyBar = document.getElementById('sc-sticky-atc-bar');
       if (!stickyBar) return;
 
-      const mainAtcBtn = document.querySelector('.product-form__submit') || document.querySelector('[name="add"]');
+      const mainAtcBtn =
+        document.querySelector('.sc-amz-buybox .product-form__submit') ||
+        document.querySelector('.product-form__submit') ||
+        document.querySelector('[name="add"]');
       const stickyBtn = document.getElementById('sc-sticky-atc-btn');
       const stickyBtnText = stickyBar.querySelector('.sc-sticky-atc__btn-text');
       const stickySpinner = stickyBar.querySelector('.sc-sticky-atc__spinner');
@@ -103,25 +106,43 @@
       const stickyVariantTag = document.getElementById('sc-sticky-atc-variant-name');
       const stickyImg = document.getElementById('sc-sticky-atc-img');
 
-      // 1. Intersection Observer for Scroll Triggering
+      /**
+       * Evaluates primary ATC position so programmatic jumps (scrollIntoView) and resize transitions
+       * update Sticky ATC state reliably alongside IntersectionObserver.
+       * @returns {void}
+       */
+      function updateStickyVisibility() {
+        if (!mainAtcBtn) return;
+        const rect = mainAtcBtn.getBoundingClientRect();
+        const isPastPrimaryAtc = rect.width > 0 && rect.bottom < 86;
+        if (isPastPrimaryAtc) {
+          stickyBar.classList.add('is-visible');
+          stickyBar.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('sc-has-sticky-atc');
+        } else {
+          stickyBar.classList.remove('is-visible');
+          stickyBar.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('sc-has-sticky-atc');
+        }
+      }
+
+      // 1. Intersection Observer + synchronous scroll fallback for reliable Scroll Triggering
       if (mainAtcBtn) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach(entry => {
-            // Show sticky bar when main button is scrolled out of viewport
-            if (!entry.isIntersecting && entry.boundingClientRect.top < 0) {
-              stickyBar.classList.add('is-visible');
-              stickyBar.setAttribute('aria-hidden', 'false');
-            } else {
-              stickyBar.classList.remove('is-visible');
-              stickyBar.setAttribute('aria-hidden', 'true');
-            }
-          });
-        }, {
-          threshold: 0,
-          rootMargin: '0px 0px 0px 0px'
-        });
+        const observer = new IntersectionObserver(
+          () => {
+            updateStickyVisibility();
+          },
+          {
+            threshold: 0,
+            rootMargin: '-86px 0px 0px 0px'
+          }
+        );
 
         observer.observe(mainAtcBtn);
+        document.addEventListener('scroll', updateStickyVisibility, { passive: true, capture: true });
+        window.addEventListener('scroll', updateStickyVisibility, { passive: true });
+        window.addEventListener('resize', updateStickyVisibility, { passive: true });
+        updateStickyVisibility();
       }
 
       // 2. Sync with Variant Change Events

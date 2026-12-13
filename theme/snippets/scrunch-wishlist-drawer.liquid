@@ -1,0 +1,35 @@
+{% comment %}
+  Scrunch & Create - Liquid Glass Wishlist Drawer
+  Why: Gives the header wishlist heart icon and product card heart buttons real, persistent
+  client-side functionality (via localStorage) with 1-click Add-to-Cart integration.
+{% endcomment %}
+
+<div id="sc-wishlist-drawer" class="sc-wishlist-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="sc-wishlist-heading">
+  <div class="sc-wishlist-drawer__overlay" data-wishlist-close></div>
+  <div class="sc-wishlist-drawer__panel">
+    <div class="sc-wishlist-drawer__header">
+      <div class="sc-wishlist-drawer__title-wrap">
+        <span class="sc-wishlist-drawer__heart" aria-hidden="true">♡</span>
+        <h2 id="sc-wishlist-heading" class="sc-wishlist-drawer__title">Your Wishlist</h2>
+        <span class="sc-wishlist-drawer__pill-count" id="sc-wishlist-drawer-count">0</span>
+      </div>
+      <button type="button" class="sc-wishlist-drawer__close" data-wishlist-close aria-label="Close wishlist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sc-wishlist-drawer__body" id="sc-wishlist-items">
+      <div class="sc-wishlist-empty">
+        <div class="sc-wishlist-empty__icon" aria-hidden="true">♡</div>
+        <p class="sc-wishlist-empty__title">Your wishlist is empty</p>
+        <p class="sc-wishlist-empty__desc">Tap the heart on any handmade scrunchie, bow, or hamper to save your favourites here.</p>
+        <a href="{{ routes.all_products_collection_url }}" class="sc-pill-btn sc-pill-btn--primary" data-wishlist-close>
+          Explore Collection &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

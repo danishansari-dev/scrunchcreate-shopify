@@ -5,8 +5,9 @@
     "footer": {
       "type": "footer",
       "settings": {
-        "newsletter_eyebrow": "SCRUNCH & CREATE",
-        "newsletter_heading": "Handmade drops, styling notes, and gift-ready offers."
+        "newsletter_heading": "Join the SnC Family",
+        "newsletter_subheading": "Get new launches, offers & styling ideas directly in your inbox.",
+        "brand_bio": "Handmade hair accessories for every mood, style and occasion. ♡"
       }
     }
   },

@@ -13,18 +13,35 @@
 
 <nav class="sc-header-nav" aria-label="Main Navigation">
   <ul class="sc-nav-list" role="list">
-    <!-- 1. Shop link -->
-    <li class="sc-nav-item">
+    <!-- 1. Shop link + Quick Categories Dropdown -->
+    <li class="sc-nav-item sc-nav-item--has-dropdown" data-category="shop">
       {% comment %}
-        Why: Uses standard Shopify routes object to ensure compatibility across locales and markets.
+        Why: Uses standard Shopify routes object to ensure compatibility across locales and markets,
+        while surfacing Hairclips and Track Order without overcrowding the top-level pill bar.
       {% endcomment %}
       <a href="{{ routes.all_products_collection_url }}" class="sc-nav-link{% if request.path == routes.all_products_collection_url %} is-active{% endif %}">
-        Shop
+        <span>Shop</span>
       </a>
+      <div class="sc-mega-dropdown" role="region" aria-label="Shop shortcuts">
+        <div class="sc-mega-grid">
+          <div class="sc-mega-col">
+            <a href="{{ routes.all_products_collection_url }}" class="sc-mega-col-heading">ALL ACCESSORIES</a>
+            <ul class="sc-mega-list" role="list">
+              <li><a href="{{ routes.all_products_collection_url }}" class="sc-mega-link">All Products</a></li>
+              <li><a href="{{ routes.collections_url }}/scrunchies" class="sc-mega-link">Scrunchies</a></li>
+              <li><a href="{{ routes.collections_url }}/hair-bows" class="sc-mega-link">Hair Bows</a></li>
+              <li><a href="{{ routes.collections_url }}/hair-clips" class="sc-mega-link">Hairclips</a></li>
+              <li><a href="{{ routes.collections_url }}/gift-hampers" class="sc-mega-link">Gift Hampers</a></li>
+              <li><a href="{{ routes.collections_url }}/flower-jewellery" class="sc-mega-link">Flower Jewellery</a></li>
+              <li class="sc-mega-view-all-item"><a href="/pages/track-order" class="sc-mega-view-all">Track Your Order &rarr;</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </li>
 
-    <!-- 2. Dynamic Categories -->
-    {%- assign categories_list = 'Hair Bows:HairBow:hair-bows,Scrunchies:Scrunchie:scrunchies,Gift Hampers:GiftHamper:gift-hampers,Flower Jewellery:FlowerJewellery:flower-jewellery,Hairclips:Hairclip:hairclips' | split: ',' -%}
+    <!-- 2. Dynamic Categories matching the reference navigation bar -->
+    {%- assign categories_list = 'Hair Bows:HairBow:hair-bows,Scrunchies:Scrunchie:scrunchies,Gift Hampers:GiftHamper:gift-hampers,Flower Jewellery:FlowerJewellery:flower-jewellery' | split: ',' -%}
 
     {%- for cat_item in categories_list -%}
       {%- assign parts = cat_item | split: ':' -%}
@@ -126,16 +143,6 @@
       </li>
     {%- endfor -%}
 
-    <!-- 3. Track Order Link -->
-    <li class="sc-nav-item sc-nav-item--track-order">
-      {% comment %}
-        Why: Clearly visible primary navigation item linking directly to the dedicated
-        order-tracking page (/pages/track-order) for post-purchase parcel tracking.
-      {% endcomment %}
-      <a href="/pages/track-order" class="sc-nav-link{% if request.path contains 'track-order' %} is-active{% endif %}" aria-label="Track Order">
-        <span>Track Order</span>
-      </a>
-    </li>
   </ul>
 </nav>
 
@@ -257,13 +264,13 @@
     transform: translateX(-42%) translateY(0);
   }
 
-  .sc-nav-item[data-category="hairclips"] .sc-mega-dropdown {
+  .sc-nav-item[data-category="hair-clips"] .sc-mega-dropdown {
     left: auto;
     right: 0;
     transform: translateY(-6px);
   }
-  .sc-nav-item[data-category="hairclips"].is-open .sc-mega-dropdown,
-  .sc-nav-item[data-category="hairclips"]:hover .sc-mega-dropdown {
+  .sc-nav-item[data-category="hair-clips"].is-open .sc-mega-dropdown,
+  .sc-nav-item[data-category="hair-clips"]:hover .sc-mega-dropdown {
     transform: translateY(0);
   }
 

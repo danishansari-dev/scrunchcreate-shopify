@@ -1,0 +1,26 @@
+{% comment %}
+  Scrunch & Create - Consistent Money Formatter Helper
+  Why: Normalizes Shopify INR formatting (`Rs. 499` -> `₹499`) across cart drawer,
+  milestones, and recommendation cards while preserving multi-currency Market symbols.
+  Accepts:
+  - amount: {Number} Monetary amount in smallest currency unit (paise/cents)
+  - with_currency: {Boolean} Optional currency code suffix
+{% endcomment %}
+{%- liquid
+  if with_currency
+    assign sc_raw_money = amount | money_with_currency
+  else
+    assign sc_raw_money = amount | money_without_trailing_zeros
+  endif
+
+  if cart.currency.iso_code == 'INR' or shop.currency == 'INR'
+    assign sc_formatted_money = sc_raw_money | replace: 'Rs. ', '₹' | replace: 'Rs.', '₹' | replace: 'INR', '' | strip
+    unless sc_formatted_money contains '₹'
+      assign sc_formatted_money = '₹' | append: sc_formatted_money
+    endunless
+  else
+    assign sc_formatted_money = sc_raw_money | strip
+  endif
+
+  echo sc_formatted_money
+-%}
